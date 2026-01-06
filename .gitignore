@@ -14,3 +14,5 @@ dump_db.py
 railway_backup.sql
 *.sqlite3
 backup_db.py
+backups/
+restore_to_mysql.py
