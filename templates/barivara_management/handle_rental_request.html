@@ -1,0 +1,454 @@
+{% extends 'base/main.html' %} {% block title %}Handle Rental Request | Bari
+Vara{% endblock %} {% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-6xl mx-auto px-4">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-sm border p-6 mb-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">
+            Review Rental Request
+          </h1>
+          <p class="text-gray-600 mt-2">
+            Review tenant details and approve or reject the request
+          </p>
+        </div>
+        <div class="bg-blue-100 p-4 rounded-full">
+          <svg
+            class="w-8 h-8 text-blue-600"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
+            ></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Property Details -->
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-lg shadow-sm border mb-6">
+          <div class="p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">
+              Property Information
+            </h2>
+
+            <div class="flex space-x-6 mb-6">
+              <div class="flex-shrink-0">
+                {% if rental_request.property.image1 %}
+                <img
+                  src="{{ rental_request.property.image1.url }}"
+                  alt="{{ rental_request.property.title }}"
+                  class="w-32 h-32 object-cover rounded-lg"
+                />
+                {% else %}
+                <div
+                  class="w-32 h-32 bg-gray-200 rounded-lg flex items-center justify-center"
+                >
+                  <svg
+                    class="w-12 h-12 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"
+                    ></path>
+                  </svg>
+                </div>
+                {% endif %}
+              </div>
+              <div class="flex-1">
+                <h3 class="text-2xl font-bold text-gray-900 mb-2">
+                  {{ rental_request.property.title }}
+                </h3>
+                <p class="text-gray-600 flex items-center mb-3">
+                  <svg
+                    class="w-5 h-5 mr-2"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                    ></path>
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                    ></path>
+                  </svg>
+                  {{ rental_request.property.location }}
+                </p>
+                <div class="bg-orange-50 p-3 rounded-lg mb-4 inline-block">
+                  <p class="text-2xl font-bold text-orange-600">
+                    ৳{{ rental_request.property.price|floatformat:0 }}/month
+                  </p>
+                </div>
+
+                <!-- Property Features -->
+                <div class="flex space-x-4 text-sm text-gray-600">
+                  <div class="flex items-center">
+                    <svg
+                      class="w-4 h-4 mr-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"
+                      ></path>
+                    </svg>
+                    {{ rental_request.property.bedrooms }} bed
+                  </div>
+                  <div class="flex items-center">
+                    <svg
+                      class="w-4 h-4 mr-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"
+                      ></path>
+                    </svg>
+                    {{ rental_request.property.bathrooms }} bath
+                  </div>
+                  <div class="flex items-center">
+                    <svg
+                      class="w-4 h-4 mr-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5"
+                      ></path>
+                    </svg>
+                    {{ rental_request.property.area }} sq ft
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Status Badge -->
+            <div class="flex justify-between items-center">
+              <span
+                class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium {% if rental_request.status == 'pending' %}bg-yellow-100 text-yellow-800{% elif rental_request.status == 'approved' %}bg-green-100 text-green-800{% elif rental_request.status == 'rejected' %}bg-red-100 text-red-800{% else %}bg-gray-100 text-gray-800{% endif %}"
+              >
+                {% if rental_request.status == 'pending' %}
+                <svg
+                  class="w-4 h-4 mr-2"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+                    clip-rule="evenodd"
+                  ></path>
+                </svg>
+                {% elif rental_request.status == 'approved' %}
+                <svg
+                  class="w-4 h-4 mr-2"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clip-rule="evenodd"
+                  ></path>
+                </svg>
+                {% elif rental_request.status == 'rejected' %}
+                <svg
+                  class="w-4 h-4 mr-2"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                    clip-rule="evenodd"
+                  ></path>
+                </svg>
+                {% endif %} {{ rental_request.get_status_display }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tenant Information -->
+        <div class="bg-white rounded-lg shadow-sm border mb-6">
+          <div class="p-6">
+            <h2
+              class="text-xl font-semibold text-gray-900 mb-4 flex items-center"
+            >
+              <svg
+                class="w-6 h-6 mr-3 text-gray-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                ></path>
+              </svg>
+              Tenant Information
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-3">
+                <div>
+                  <p class="text-sm font-medium text-gray-700">Full Name</p>
+                  <p class="text-gray-900">{{ rental_request.tenant.name }}</p>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-gray-700">Email Address</p>
+                  <p class="text-gray-900">{{ rental_request.tenant.email }}</p>
+                </div>
+                {% if rental_request.tenant.phone %}
+                <div>
+                  <p class="text-sm font-medium text-gray-700">Phone Number</p>
+                  <p class="text-gray-900">{{ rental_request.tenant.phone }}</p>
+                </div>
+                {% endif %}
+              </div>
+              <div class="space-y-3">
+                <div>
+                  <p class="text-sm font-medium text-gray-700">User Type</p>
+                  <p class="text-gray-900">
+                    {{ rental_request.tenant.get_user_type_display }}
+                  </p>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-gray-700">Request Date</p>
+                  <p class="text-gray-900">
+                    {{ rental_request.requested_date|date:"M d, Y H:i" }}
+                  </p>
+                </div>
+                {% if rental_request.rental_start_date %}
+                <div>
+                  <p class="text-sm font-medium text-gray-700">
+                    Preferred Start Date
+                  </p>
+                  <p class="text-gray-900">
+                    {{ rental_request.rental_start_date }}
+                  </p>
+                </div>
+                {% endif %} {% if rental_request.rental_end_date %}
+                <div>
+                  <p class="text-sm font-medium text-gray-700">
+                    Preferred End Date
+                  </p>
+                  <p class="text-gray-900">
+                    {{ rental_request.rental_end_date }}
+                  </p>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tenant's Message -->
+        <div class="bg-white rounded-lg shadow-sm border mb-6">
+          <div class="p-6">
+            <h2
+              class="text-xl font-semibold text-gray-900 mb-4 flex items-center"
+            >
+              <svg
+                class="w-6 h-6 mr-3 text-gray-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                ></path>
+              </svg>
+              Tenant's Message
+            </h2>
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <p class="text-gray-800 leading-relaxed">
+                {{ rental_request.message|linebreaks }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions Sidebar -->
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-lg shadow-sm border p-6 sticky top-8">
+          {% if rental_request.status == 'pending' %}
+          <h2 class="text-xl font-semibold text-gray-900 mb-6">Take Action</h2>
+
+          <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- Response Message -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2"
+                >Your Response</label
+              >
+              <textarea
+                name="owner_response"
+                class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+                rows="4"
+                placeholder="Write your response to the tenant..."
+              ></textarea>
+              <p class="mt-1 text-sm text-gray-500">
+                This message will be sent to the tenant
+              </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-3">
+              <button
+                type="submit"
+                name="action"
+                value="approve"
+                class="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center"
+                onclick="return confirm('Are you sure you want to approve this request? The tenant will be able to chat and make payment to finalize.')"
+              >
+                <svg
+                  class="w-5 h-5 mr-2"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  ></path>
+                </svg>
+                Approve Request
+              </button>
+
+              <button
+                type="submit"
+                name="action"
+                value="reject"
+                class="w-full bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center"
+                onclick="return confirm('Are you sure you want to reject this request? This cannot be undone.')"
+              >
+                <svg
+                  class="w-5 h-5 mr-2"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  ></path>
+                </svg>
+                Reject Request
+              </button>
+            </div>
+          </form>
+          {% else %}
+          <h2 class="text-xl font-semibold text-gray-900 mb-4">
+            Request Status
+          </h2>
+          <div
+            class="p-4 rounded-lg {% if rental_request.status == 'approved' %}bg-green-50 border border-green-200{% elif rental_request.status == 'rejected' %}bg-red-50 border border-red-200{% else %}bg-blue-50 border border-blue-200{% endif %}"
+          >
+            <p
+              class="font-medium {% if rental_request.status == 'approved' %}text-green-800{% elif rental_request.status == 'rejected' %}text-red-800{% else %}text-blue-800{% endif %}"
+            >
+              {{ rental_request.get_status_display }}
+            </p>
+            {% if rental_request.owner_response %}
+            <div class="mt-3">
+              <p class="text-sm font-medium text-gray-700">Your Response:</p>
+              <p class="text-gray-800 mt-1">
+                {{ rental_request.owner_response|linebreaks }}
+              </p>
+            </div>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <!-- Navigation Buttons -->
+          <div class="mt-6 space-y-3">
+            <a
+              href="{% url 'manage_rental_requests' %}"
+              class="w-full bg-gray-600 hover:bg-gray-700 text-white py-3 px-4 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center"
+            >
+              <svg
+                class="w-5 h-5 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                ></path>
+              </svg>
+              Back to Requests
+            </a>
+
+            <a
+              href="{% url 'chat_with_owner' rental_request.id %}"
+              class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center"
+            >
+              <svg
+                class="w-5 h-5 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                ></path>
+              </svg>
+              Chat with Tenant
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

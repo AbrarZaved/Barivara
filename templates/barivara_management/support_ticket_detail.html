@@ -1,0 +1,245 @@
+{% extends 'base/main.html' %} {% load static %} {% block title %}Ticket #{{
+ticket.ticket_number }} | Bari Vara{% endblock %} {% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-5xl mx-auto px-4">
+    <!-- Header -->
+    <div class="mb-6">
+      <a
+        href="{% url 'my_support_tickets' %}"
+        class="text-blue-600 hover:text-blue-800 font-medium mb-4 inline-block"
+      >
+        ← Back to My Tickets
+      </a>
+    </div>
+
+    <!-- Ticket Details Card -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-6">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
+        <div class="flex items-center justify-between">
+          <h1 class="text-2xl font-bold text-white">
+            Ticket #{{ ticket.ticket_number }}
+          </h1>
+          <span
+            class="px-4 py-2 rounded-full text-sm font-semibold {% if ticket.status == 'open' %}bg-blue-100 text-blue-800 {% elif ticket.status == 'in_progress' %}bg-yellow-100 text-yellow-800 {% elif ticket.status == 'resolved' %}bg-green-100 text-green-800 {% else %}bg-gray-100 text-gray-800{% endif %}"
+          >
+            {{ ticket.get_status_display }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Ticket Info -->
+      <div class="p-6 border-b border-gray-200">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">
+          {{ ticket.subject }}
+        </h2>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+          <div>
+            <p class="text-sm text-gray-500 mb-1">Category</p>
+            <p class="font-semibold text-gray-900">
+              {{ ticket.get_category_display }}
+            </p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500 mb-1">Priority</p>
+            <span
+              class="inline-block px-2 py-1 rounded-full text-xs font-semibold {% if ticket.priority == 'urgent' %}bg-red-100 text-red-800 {% elif ticket.priority == 'high' %}bg-orange-100 text-orange-800 {% elif ticket.priority == 'medium' %}bg-yellow-100 text-yellow-800 {% else %}bg-gray-100 text-gray-800{% endif %}"
+            >
+              {{ ticket.get_priority_display }}
+            </span>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500 mb-1">Created</p>
+            <p class="font-semibold text-gray-900">
+              {{ ticket.created_at|date:"M d, Y" }}
+            </p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500 mb-1">Last Updated</p>
+            <p class="font-semibold text-gray-900">
+              {{ ticket.updated_at|timesince }} ago
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 rounded-lg p-4">
+          <p class="text-sm font-semibold text-gray-700 mb-2">Description:</p>
+          <p class="text-gray-900 whitespace-pre-wrap">
+            {{ ticket.description }}
+          </p>
+        </div>
+
+        {% if ticket.attachment %}
+        <div class="mt-4">
+          <a
+            href="{{ ticket.attachment.url }}"
+            target="_blank"
+            class="inline-flex items-center text-blue-600 hover:text-blue-800"
+          >
+            <svg
+              class="w-5 h-5 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
+              />
+            </svg>
+            View Attachment
+          </a>
+        </div>
+        {% endif %} {% if ticket.resolution %}
+        <div class="mt-4 bg-green-50 border-l-4 border-green-500 p-4 rounded">
+          <p class="text-sm font-semibold text-green-900 mb-2">✓ Resolution:</p>
+          <p class="text-green-800">{{ ticket.resolution }}</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Replies Section -->
+      <div class="p-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-4">
+          Conversation ({{ replies.count }} {% if replies.count == 1 %}reply{% else %}replies{% endif %})
+        </h3>
+
+        <div class="space-y-4 mb-6">
+          {% for reply in replies %}
+          <div
+            class="{% if reply.is_staff_reply %}bg-blue-50 border-l-4 border-blue-500{% else %}bg-gray-50{% endif %} rounded-lg p-4"
+          >
+            <div class="flex items-start justify-between mb-2">
+              <div class="flex items-center space-x-3">
+                <div
+                  class="w-10 h-10 rounded-full flex items-center justify-center {% if reply.is_staff_reply %}bg-blue-600 text-white{% else %}bg-gray-600 text-white{% endif %}"
+                >
+                  {{ reply.user.name|first|upper }}
+                </div>
+                <div>
+                  <p class="font-semibold text-gray-900">
+                    {{ reply.user.name }} {% if reply.is_staff_reply %}
+                    <span
+                      class="ml-2 px-2 py-1 bg-blue-600 text-white text-xs rounded-full"
+                      >Staff</span
+                    >
+                    {% endif %}
+                  </p>
+                  <p class="text-xs text-gray-500">
+                    {{ reply.created_at|date:"M d, Y g:i A" }}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <p class="text-gray-900 whitespace-pre-wrap ml-13">
+              {{ reply.message }}
+            </p>
+            {% if reply.attachment %}
+            <div class="mt-2 ml-13">
+              <a
+                href="{{ reply.attachment.url }}"
+                target="_blank"
+                class="text-sm text-blue-600 hover:text-blue-800"
+              >
+                📎 View Attachment
+              </a>
+            </div>
+            {% endif %}
+          </div>
+          {% empty %}
+          <p class="text-center text-gray-500 py-8">
+            No replies yet. Our support team will respond soon!
+          </p>
+          {% endfor %}
+        </div>
+
+        <!-- Reply Form -->
+        {% if ticket.status != 'closed' %}
+        <form
+          method="post"
+          enctype="multipart/form-data"
+          class="border-t border-gray-200 pt-6"
+        >
+          {% csrf_token %}
+          <h4 class="font-semibold text-gray-900 mb-3">Add a Reply</h4>
+
+          <textarea
+            name="message"
+            required
+            rows="4"
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-3"
+            placeholder="Type your message here..."
+          ></textarea>
+
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >Attachment (Optional)</label
+            >
+            <input
+              type="file"
+              name="attachment"
+              accept="image/*,.pdf,.doc,.docx"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg"
+            />
+          </div>
+
+          <div class="flex space-x-3">
+            <button
+              type="submit"
+              class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold"
+            >
+              Send Reply
+            </button>
+
+            {% if ticket.status == 'resolved' %}
+            <form
+              method="post"
+              action="{% url 'close_support_ticket' ticket.id %}"
+              class="inline"
+            >
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition font-semibold"
+                onclick="return confirm('Are you sure you want to close this ticket?')"
+              >
+                Close Ticket
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </form>
+        {% else %}
+        <div class="border-t border-gray-200 pt-6">
+          <div class="bg-gray-100 rounded-lg p-6 text-center">
+            <p class="text-gray-600 mb-3">This ticket has been closed.</p>
+            <a
+              href="{% url 'create_support_ticket' %}"
+              class="text-blue-600 hover:text-blue-800 font-medium"
+            >
+              Create a new ticket if you need further assistance →
+            </a>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Tips -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+      <h3 class="font-semibold text-blue-900 mb-2">💡 Getting Help:</h3>
+      <ul class="text-sm text-blue-800 space-y-1">
+        <li>• Our support team typically responds within 24 hours</li>
+        <li>
+          • You'll receive notifications when there's an update to your ticket
+        </li>
+        <li>• You can add more information by replying to this ticket</li>
+        <li>• Close the ticket once your issue is resolved</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

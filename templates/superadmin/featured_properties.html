@@ -1,0 +1,157 @@
+{%extends "superadmin/base.html" %}
+
+{% block title %}Featured Properties{% endblock %}
+
+{% block page_title %}Featured Properties{% endblock %}
+{% block page_subtitle %}Manage properties featured on homepage{% endblock %}
+
+{% block content %}
+<!-- Featured Properties Table -->
+      <div class="bg-white rounded-lg shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"
+              >
+                Property
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"
+              >
+                Owner
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"
+              >
+                Amount Paid
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"
+              >
+                Payment Method
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"
+              >
+                Featured Until
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"
+              >
+                Status
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"
+              >
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            {% for featured in featured_properties %}
+            <tr>
+              <td class="px-6 py-4">
+                <div class="flex items-center">
+                  <div class="flex-shrink-0 h-12 w-12">
+                    {% if featured.home_property.image %}
+                    <img
+                      class="h-12 w-12 rounded object-cover"
+                      src="{{ featured.home_property.image.url }}"
+                      alt=""
+                    />
+                    {% else %}
+                    <div
+                      class="h-12 w-12 rounded bg-gray-200 flex items-center justify-center"
+                    >
+                      <svg
+                        class="w-6 h-6 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                        ></path>
+                      </svg>
+                    </div>
+                    {% endif %}
+                  </div>
+                  <div class="ml-4">
+                    <div class="text-sm font-medium text-gray-900">
+                      {{ featured.home_property.title }}
+                    </div>
+                    <div class="text-sm text-gray-500">
+                      {{ featured.home_property.location }}
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm text-gray-900">
+                  {{ featured.owner.name }}
+                </div>
+                <div class="text-sm text-gray-500">
+                  {{ featured.owner.email }}
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm font-semibold text-gray-900">
+                  ৳{{ featured.amount_paid }}
+                </div>
+                <div class="text-xs text-gray-500">
+                  TxID: {{ featured.transaction_id }}
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ featured.payment_method }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ featured.featured_until|date:"M d, Y" }} {% if featured.is_expired %}
+                <span class="block text-xs text-red-600">Expired</span>
+                {% endif %}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                {% if featured.is_active and not featured.is_expired %}
+                <span
+                  class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800"
+                >
+                  Active
+                </span>
+                {% else %}
+                <span
+                  class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800"
+                >
+                  Inactive
+                </span>
+                {% endif %}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                {% if featured.is_active %}
+                <form
+                  method="post"
+                  action="{% url 'superadmin:unfeature_property' featured.id %}"
+                  class="inline"
+                >
+                  {% csrf_token %}
+                  <button type="submit" class="text-red-600 hover:text-red-900">
+                    Deactivate
+                  </button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                No featured properties
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+{% endblock %}

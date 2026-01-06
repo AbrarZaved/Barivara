@@ -1,0 +1,140 @@
+{% extends 'base/main.html' %} 
+{% load static %} 
+{% load home_filters %} 
+{% block content %}
+
+<!-- Additional CSS for Real Estate -->
+<link
+  rel="stylesheet"
+  type="text/css"
+  href="{% static 'css/realEstate.css' %}"
+/>
+
+<!-- Hero Section -->
+<section class="real-estate-hero text-blue py-32 px-4">
+  <div class="max-w-7xl mx-auto text-center">
+    <h1 class="text-4xl md:text-6xl font-bold">
+      Find Your Perfect Home in Bangladesh
+    </h1>
+    <p class="text-xl mt-4">
+      Buy, Rent, or Lease verified properties from trusted owners
+    </p>
+    <a
+      href="#listings"
+      class="inline-block mt-6 bg-blue-600 px-6 py-3 rounded text-white font-semibold hover:bg-blue-700 transition"
+      >Browse Listings</a
+    >
+  </div>
+</section>
+
+<!-- Search Filter -->
+<section class="search-filter py-6">
+  <div class="max-w-7xl mx-auto px-4">
+    {% include 'base/search_form.html' %}
+  </div>
+</section>
+
+<!-- Featured Listings -->
+<section id="listings" class="py-12 max-w-7xl mx-auto px-4">
+  <h2 class="text-3xl font-bold text-center mb-10">
+    Premium Properties (৳50,000+)
+  </h2>
+  <div class="grid gap-6 grid-cols-1 property-grid">
+    {% for property in premium_properties %}
+    <div class="property-card">
+      <img
+        src="{{ property.image1.url }}"
+        alt="{{ property.title }}"
+        class="property-image"
+        onerror="this.src='https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&h=300&q=80'"
+      />
+      <div class="property-content">
+        <h3 class="property-title">{{ property.title }}</h3>
+        <p class="property-location">📍 {{ property.location }}</p>
+        <div class="property-features">
+          <span>🛏 {{ property.bedrooms }} Beds</span>
+          <span>🛁 {{ property.bathrooms }} Baths</span>
+          <span>📐 {{ property.area }} sqft</span>
+        </div>
+        <p class="property-price">৳ {{ property.price|floatformat:0 }}</p>
+        <div class="text-xs text-gray-500 mt-1">
+          <span class="bg-gray-100 px-2 py-1 rounded"
+            >{{ property.home_type|get_home_type_display }}</span
+          >
+        </div>
+        {% if property.amenities %}
+        <p class="text-xs text-gray-600 mt-2">🏠 {{ property.amenities }}</p>
+        {% endif %}
+        <a href="/property/{{ property.slug }}" class="property-link"
+          >View Details</a
+        >
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-12 text-gray-500">
+      <div class="text-6xl mb-4">🏠</div>
+      <p class="text-lg font-medium">No premium properties available</p>
+      <p class="text-sm">Check back later for luxury listings</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="bg-blue-50 py-16">
+  <div class="max-w-6xl mx-auto px-4 text-center">
+    <h2 class="text-3xl font-bold mb-6">Why Choose Barivara?</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div>
+        <img
+          src="https://cdn-icons-png.flaticon.com/512/2659/2659360.png"
+          class="feature-icon"
+          alt="Verified"
+        />
+        <h4 class="feature-title">Verified Listings</h4>
+        <p class="feature-description">
+          We ensure all properties are checked & verified before publishing.
+        </p>
+      </div>
+      <div>
+        <img
+          src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+          class="feature-icon"
+          alt="Direct"
+        />
+        <h4 class="feature-title">Owner Direct Deals</h4>
+        <p class="feature-description">
+          No middlemen. Get in touch directly with owners or property managers.
+        </p>
+      </div>
+      <div>
+        <img
+          src="https://cdn-icons-png.flaticon.com/512/3595/3595455.png"
+          class="feature-icon"
+          alt="Transparent"
+        />
+        <h4 class="feature-title">Transparent Pricing</h4>
+        <p class="feature-description">
+          Our pricing tools help you get the best property for your budget.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action -->
+<section class="cta-section py-12">
+  <div class="max-w-7xl mx-auto px-4 text-center">
+    <h2 class="text-3xl font-bold">Want to Sell or Rent Out Your Property?</h2>
+    <p class="mt-2">
+      List your property now and reach thousands of potential buyers and
+      tenants.
+    </p>
+    <a href="{% url 'register' %}" class="cta-button">Post Your Property</a>
+  </div>
+</section>
+
+<!-- Real Estate JavaScript -->
+<script src="{% static 'js/realEstate.js' %}"></script>
+
+{% endblock content %}

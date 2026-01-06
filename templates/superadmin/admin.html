@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin Dashboard - Barivara</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js CDN for simple charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      /* small helper for scrollbar in tables */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      /* keep sidebar height stable */
+      .sidebar {
+        min-height: 100vh;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-100 font-sans text-gray-800">
+    <!-- Layout: left dark sidebar, main content -->
+    <div class="flex">
+      <!-- SIDEBAR -->
+      <aside
+        class="sidebar w-64 bg-slate-800 text-slate-100 p-4 hidden md:block"
+      >
+        <div class="mb-6">
+          <div class="text-2xl font-bold text-white">Barivara Admin</div>
+          <div class="text-sm text-slate-400 mt-1">superadmin@barivara.com</div>
+        </div>
+
+        <nav class="space-y-1 text-sm">
+          <button
+            onclick="navTo('overview')"
+            id="nav-overview"
+            class="w-full text-left px-3 py-2 rounded hover:bg-slate-700 flex items-center gap-3"
+          >
+            <span>🏠</span><span>Overview</span>
+          </button>
+          <button
+            onclick="navTo('users')"
+            id="nav-users"
+            class="w-full text-left px-3 py-2 rounded hover:bg-slate-700 flex items-center gap-3"
+          >
+            <span>👥</span><span>Users</span>
+          </button>
+          <button
+            onclick="navTo('properties')"
+            id="nav-properties"
+            class="w-full text-left px-3 py-2 rounded hover:bg-slate-700 flex items-center gap-3"
+          >
+            <span>🏘️</span><span>Properties</span>
+          </button>
+          <button
+            onclick="navTo('reviews')"
+            id="nav-reviews"
+            class="w-full text-left px-3 py-2 rounded hover:bg-slate-700 flex items-center gap-3"
+          >
+            <span>⭐</span><span>Reviews</span>
+          </button>
+          <button
+            onclick="navTo('reports')"
+            id="nav-reports"
+            class="w-full text-left px-3 py-2 rounded hover:bg-slate-700 flex items-center gap-3"
+          >
+            <span>🚩</span><span>Reports</span>
+          </button>
+          <button
+            onclick="navTo('settings')"
+            id="nav-settings"
+            class="w-full text-left px-3 py-2 rounded hover:bg-slate-700 flex items-center gap-3"
+          >
+            <span>⚙️</span><span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="mt-8 text-xs text-slate-400">
+          <div>Quick actions</div>
+          <div class="mt-2 space-y-2">
+            <button
+              onclick="exportCSVAll()"
+              class="w-full text-left px-3 py-2 bg-blue-600 rounded text-white text-sm"
+            >
+              Export Users CSV
+            </button>
+            <button
+              onclick="exportPropertiesCSV()"
+              class="w-full text-left px-3 py-2 bg-green-600 rounded text-white text-sm"
+            >
+              Export Properties CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-8 text-xs text-slate-400">
+          <div class="font-medium text-slate-300">Version</div>
+          <div>Barivara v0.1</div>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <div class="flex-1 min-h-screen">
+        <!-- TOPBAR -->
+        <header
+          class="bg-white shadow px-4 py-3 flex items-center justify-between"
+        >
+          <div class="flex items-center gap-4">
+            <button
+              class="md:hidden p-2 rounded bg-slate-800 text-white"
+              onclick="toggleSidebar()"
+            >
+              ☰
+            </button>
+            <h1 class="text-lg font-semibold">Admin Dashboard</h1>
+            <div class="ml-4 text-sm text-slate-500">
+              Manage users, properties, reviews and reports
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <input
+              id="globalSearch"
+              oninput="applyGlobalSearch()"
+              placeholder="Search users/properties..."
+              class="border rounded px-3 py-2 text-sm w-72"
+            />
+            <div class="flex items-center gap-3">
+              <div class="text-sm text-slate-600">Admin</div>
+              <img
+                src="https://i.pravatar.cc/36?img=12"
+                class="w-9 h-9 rounded-full border"
+                alt="admin"
+              />
+            </div>
+          </div>
+        </header>
+
+        <!-- CONTENT -->
+        <main class="p-6">
+          <!-- Overview -->
+          <section id="page-overview" class="page">
+            <!-- Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+              <div class="bg-white p-4 rounded shadow">
+                <div class="text-sm text-slate-500">Total Users</div>
+                <div id="statUsers" class="text-2xl font-bold">0</div>
+              </div>
+              <div class="bg-white p-4 rounded shadow">
+                <div class="text-sm text-slate-500">Total Properties</div>
+                <div id="statProperties" class="text-2xl font-bold">0</div>
+              </div>
+              <div class="bg-white p-4 rounded shadow">
+                <div class="text-sm text-slate-500">Pending Listings</div>
+                <div id="statPending" class="text-2xl font-bold">0</div>
+              </div>
+              <div class="bg-white p-4 rounded shadow">
+                <div class="text-sm text-slate-500">Open Reports</div>
+                <div id="statReports" class="text-2xl font-bold">0</div>
+              </div>
+            </div>
+
+            <!-- Analytics row: mini charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+              <div class="bg-white p-4 rounded shadow">
+                <div class="flex justify-between items-center mb-2">
+                  <div class="text-sm font-semibold">Monthly Listings</div>
+                  <div class="text-xs text-slate-400">last 6 months</div>
+                </div>
+                <canvas id="chartListings" height="100"></canvas>
+              </div>
+
+              <div class="bg-white p-4 rounded shadow">
+                <div class="flex justify-between items-center mb-2">
+                  <div class="text-sm font-semibold">Category Distribution</div>
+                  <div class="text-xs text-slate-400">by category</div>
+                </div>
+                <canvas id="chartCategories" height="100"></canvas>
+              </div>
+
+              <div class="bg-white p-4 rounded shadow">
+                <div class="text-sm font-semibold mb-2">Recent Activity</div>
+                <ul
+                  id="overviewActivity"
+                  class="text-sm text-slate-600 space-y-2"
+                ></ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- USERS -->
+          <section id="page-users" class="page hidden">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-lg font-semibold">Users</h2>
+              <div class="flex items-center gap-2">
+                <select
+                  id="filterRole"
+                  onchange="renderUsers()"
+                  class="border px-3 py-2 rounded text-sm"
+                >
+                  <option value="">All Roles</option>
+                  <option value="owner">Owner</option>
+                  <option value="user">User</option>
+                  <option value="student">Student</option>
+                </select>
+                <button
+                  onclick="exportCSVUsers()"
+                  class="px-3 py-2 bg-blue-600 text-white rounded text-sm"
+                >
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded shadow overflow-hidden">
+              <table class="min-w-full divide-y divide-slate-200">
+                <thead class="bg-slate-50">
+                  <tr>
+                    <th class="px-4 py-3 text-left text-sm">Name</th>
+                    <th class="px-4 py-3 text-left text-sm">Email</th>
+                    <th class="px-4 py-3 text-left text-sm">Role</th>
+                    <th class="px-4 py-3 text-left text-sm">Status</th>
+                    <th class="px-4 py-3 text-left text-sm">Actions</th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="usersTbody"
+                  class="bg-white divide-y divide-slate-100"
+                ></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- PROPERTIES -->
+          <section id="page-properties" class="page hidden">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-lg font-semibold">Properties</h2>
+              <div class="flex items-center gap-2">
+                <select
+                  id="filterPropertyStatus"
+                  onchange="renderPropertiesTable()"
+                  class="border px-3 py-2 rounded text-sm"
+                >
+                  <option value="">All</option>
+                  <option value="pending">Pending</option>
+                  <option value="available">Published</option>
+                  <option value="booked">Booked</option>
+                </select>
+                <button
+                  onclick="exportPropertiesCSV()"
+                  class="px-3 py-2 bg-green-600 text-white rounded text-sm"
+                >
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded shadow overflow-hidden">
+              <table class="min-w-full divide-y divide-slate-200">
+                <thead class="bg-slate-50">
+                  <tr>
+                    <th class="px-4 py-3 text-left text-sm">Title</th>
+                    <th class="px-4 py-3 text-left text-sm">Owner</th>
+                    <th class="px-4 py-3 text-left text-sm">Category</th>
+                    <th class="px-4 py-3 text-left text-sm">Price</th>
+                    <th class="px-4 py-3 text-left text-sm">Status</th>
+                    <th class="px-4 py-3 text-left text-sm">Actions</th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="propertiesTbody"
+                  class="bg-white divide-y divide-slate-100"
+                ></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- REVIEWS -->
+          <section id="page-reviews" class="page hidden">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-lg font-semibold">Reviews Moderation</h2>
+              <div>
+                <button
+                  onclick="exportReviewsCSV()"
+                  class="px-3 py-2 bg-orange-600 text-white rounded text-sm"
+                >
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div id="reviewsList" class="space-y-3"></div>
+          </section>
+
+          <!-- REPORTS -->
+          <section id="page-reports" class="page hidden">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-lg font-semibold">User Reports / Complaints</h2>
+              <div>
+                <button
+                  onclick="clearResolvedReports()"
+                  class="px-3 py-2 bg-red-600 text-white rounded text-sm"
+                >
+                  Clear Resolved
+                </button>
+              </div>
+            </div>
+
+            <div id="reportsList" class="space-y-4"></div>
+          </section>
+
+          <!-- SETTINGS -->
+          <section id="page-settings" class="page hidden">
+            <h2 class="text-lg font-semibold mb-4">Settings</h2>
+            <div class="bg-white p-4 rounded shadow space-y-3">
+              <div>
+                <label class="text-sm text-slate-600">Platform Name</label>
+                <input
+                  id="settingPlatformName"
+                  class="w-full border px-3 py-2 rounded"
+                />
+              </div>
+              <div>
+                <label class="text-sm text-slate-600">Contact Email</label>
+                <input
+                  id="settingContactEmail"
+                  class="w-full border px-3 py-2 rounded"
+                />
+              </div>
+              <div class="flex gap-3">
+                <button
+                  onclick="savePlatformSettings()"
+                  class="px-3 py-2 bg-blue-600 text-white rounded"
+                >
+                  Save
+                </button>
+                <button
+                  onclick="resetPlatformSettings()"
+                  class="px-3 py-2 border rounded"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- DETAILS / CONFIRM MODALS -->
+    <div
+      id="modalDetails"
+      class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+    >
+      <div class="bg-white max-w-2xl w-full rounded p-6">
+        <div class="flex justify-between items-start mb-4">
+          <h3 id="modalTitle" class="text-lg font-semibold">Details</h3>
+          <button onclick="closeDetailsModal()" class="text-slate-600">
+            ✕
+          </button>
+        </div>
+        <div id="modalBody" class="space-y-3 text-sm text-slate-700"></div>
+        <div class="flex justify-end gap-3 mt-4">
+          <button
+            onclick="closeDetailsModal()"
+            class="px-3 py-2 border rounded"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="modalConfirm"
+      class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+    >
+      <div class="bg-white w-96 rounded p-6">
+        <h3 id="confirmTitle" class="text-lg font-semibold mb-2">Confirm</h3>
+        <p id="confirmText" class="text-sm text-slate-600 mb-4"></p>
+        <div class="flex justify-end gap-3">
+          <button onclick="hideConfirm()" class="px-3 py-2 border rounded">
+            Cancel
+          </button>
+          <button
+            id="confirmYes"
+            onclick="confirmYes()"
+            class="px-3 py-2 bg-red-600 text-white rounded"
+          >
+            Yes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ---------------------------
+   Demo in-memory data models
+   (replace with real API later)
+---------------------------*/
+
+      // sample users
+      let users = [
+        {
+          id: "U1",
+          name: "Rahim",
+          email: "rahim@mail.com",
+          role: "owner",
+          status: "active",
+        },
+        {
+          id: "U2",
+          name: "Sadia",
+          email: "sadia@mail.com",
+          role: "user",
+          status: "active",
+        },
+        {
+          id: "U3",
+          name: "Anika",
+          email: "anika@mail.com",
+          role: "student",
+          status: "suspended",
+        },
+      ];
+
+      // sample properties
+      let properties = [
+        {
+          id: "P1",
+          title: "2 Bed Dhanmondi",
+          ownerId: "U1",
+          category: "Family",
+          price: 25000,
+          status: "pending",
+          img: "https://source.unsplash.com/600x400/?apartment",
+          video: "",
+          contact: "+8801XXXXXXXXX",
+          views: 150,
+        },
+        {
+          id: "P2",
+          title: "Single Room DU",
+          ownerId: "U1",
+          category: "Student",
+          price: 4500,
+          status: "available",
+          img: "https://source.unsplash.com/600x400/?hostel",
+          video: "https://youtu.be/dQw4w9WgXcQ",
+          contact: "+8801YYYYYYYY",
+          views: 86,
+        },
+      ];
+
+      // sample reviews
+      let reviews = [
+        {
+          id: "R1",
+          propId: "P2",
+          user: "Rafi",
+          rating: 4,
+          text: "Good for students",
+          status: "visible",
+        },
+        {
+          id: "R2",
+          propId: "P1",
+          user: "Jamal",
+          rating: 2,
+          text: "Bad experience",
+          status: "hidden",
+        },
+      ];
+
+      // sample reports/complaints
+      let reports = [
+        {
+          id: "REP1",
+          type: "fraud",
+          reporter: "Sadia",
+          target: "P1",
+          note: "Fake images",
+          status: "open",
+        },
+      ];
+
+      /* ---------------------------
+   DOM helpers
+---------------------------*/
+      function $(id) {
+        return document.getElementById(id);
+      }
+      function navTo(page) {
+        // hide all pages first
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.add("hidden"));
+        // show target
+        $("page-" + page.split("-").pop()).classList.remove("hidden");
+
+        // update sidebar active styles (simple)
+        document
+          .querySelectorAll('[id^="nav-"]')
+          .forEach((btn) => btn.classList.remove("bg-slate-700"));
+        const navId = "nav-" + page.split("-").pop();
+        const navEl = document.getElementById(navId);
+        if (navEl) navEl.classList.add("bg-slate-700");
+
+        // re-render relevant content
+        if (page === "page-users" || page === "users") renderUsers();
+        if (page === "page-properties" || page === "properties")
+          renderPropertiesTable();
+        if (page === "page-reviews" || page === "reviews") renderReviews();
+        if (page === "page-reports" || page === "reports") renderReports();
+        if (page === "page-overview" || page === "overview") renderOverview();
+      }
+
+      // small toggle for mobile
+      function toggleSidebar() {
+        document.querySelector("aside").classList.toggle("hidden");
+      }
+
+      /* ---------------------------
+   Overview
+---------------------------*/
+      function renderOverview() {
+        $("statUsers").innerText = users.length;
+        $("statProperties").innerText = properties.length;
+        $("statPending").innerText = properties.filter(
+          (p) => p.status === "pending"
+        ).length;
+        $("statReports").innerText = reports.filter(
+          (r) => r.status === "open"
+        ).length;
+
+        // activity
+        const act = [];
+        reviews
+          .slice()
+          .reverse()
+          .forEach((r) =>
+            act.push(
+              `${r.user} left a review for ${getPropertyTitle(r.propId)}`
+            )
+          );
+        reports
+          .slice()
+          .reverse()
+          .forEach((r) => act.push(`${r.reporter} reported ${r.target}`));
+        $("overviewActivity").innerHTML = act
+          .slice(0, 6)
+          .map((a) => `<li>${a}</li>`)
+          .join("");
+
+        // charts
+        renderCharts();
+      }
+
+      /* ---------------------------
+   Charts (Chart.js)
+---------------------------*/
+      let chartListings = null,
+        chartCategories = null;
+      function renderCharts() {
+        // Monthly listings sample (mock)
+        const months = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
+        const values = [5, 8, 6, 10, 7, 9];
+
+        if (chartListings) chartListings.destroy();
+        chartListings = new Chart($("chartListings"), {
+          type: "line",
+          data: {
+            labels: months,
+            datasets: [
+              {
+                label: "Listings",
+                data: values,
+                tension: 0.3,
+                borderColor: "#3b82f6",
+                backgroundColor: "rgba(59,130,246,0.1)",
+              },
+            ],
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } },
+          },
+        });
+
+        // Categories distribution
+        const cats = {};
+        properties.forEach(
+          (p) => (cats[p.category] = (cats[p.category] || 0) + 1)
+        );
+        const labels = Object.keys(cats);
+        const catValues = Object.values(cats);
+        if (chartCategories) chartCategories.destroy();
+        chartCategories = new Chart($("chartCategories"), {
+          type: "doughnut",
+          data: {
+            labels,
+            datasets: [
+              {
+                data: catValues,
+                backgroundColor: ["#60a5fa", "#34d399", "#f59e0b", "#f87171"],
+              },
+            ],
+          },
+          options: { plugins: { legend: { position: "bottom" } } },
+        });
+      }
+
+      /* ---------------------------
+   Users Table
+---------------------------*/
+      function renderUsers() {
+        const tbody = $("usersTbody");
+        const roleFilter = $("filterRole")?.value || "";
+        const q = $("globalSearch")?.value?.toLowerCase?.() || "";
+
+        const list = users.filter((u) => {
+          if (roleFilter && u.role !== roleFilter) return false;
+          if (
+            q &&
+            !(
+              u.name.toLowerCase().includes(q) ||
+              u.email.toLowerCase().includes(q)
+            )
+          )
+            return false;
+          return true;
+        });
+
+        tbody.innerHTML = list
+          .map(
+            (u) => `
+    <tr>
+      <td class="px-4 py-3 text-sm">${u.name}</td>
+      <td class="px-4 py-3 text-sm">${u.email}</td>
+      <td class="px-4 py-3 text-sm">${u.role}</td>
+      <td class="px-4 py-3 text-sm">${u.status}</td>
+      <td class="px-4 py-3 text-sm">
+        <button onclick="viewUser('${
+          u.id
+        }')" class="px-2 py-1 text-xs border rounded">View</button>
+        <button onclick="toggleUserStatus('${
+          u.id
+        }')" class="px-2 py-1 text-xs border rounded">${
+              u.status === "active" ? "Suspend" : "Activate"
+            }</button>
+        <button onclick="deleteUser('${
+          u.id
+        }')" class="px-2 py-1 text-xs border rounded text-red-600">Delete</button>
+      </td>
+    </tr>
+  `
+          )
+          .join("");
+      }
+
+      /* ---------------------------
+   Properties Table
+---------------------------*/
+      function renderPropertiesTable() {
+        const tbody = $("propertiesTbody");
+        const statusFilter = $("filterPropertyStatus")?.value || "";
+        const q = $("globalSearch")?.value?.toLowerCase?.() || "";
+
+        const list = properties.filter((p) => {
+          if (statusFilter && p.status !== statusFilter) return false;
+          if (
+            q &&
+            !(
+              p.title.toLowerCase().includes(q) ||
+              p.ownerId.toLowerCase().includes(q)
+            )
+          )
+            return false;
+          return true;
+        });
+
+        tbody.innerHTML = list
+          .map(
+            (p) => `
+    <tr>
+      <td class="px-4 py-3 text-sm">${p.title}</td>
+      <td class="px-4 py-3 text-sm">${getUserName(p.ownerId)}</td>
+      <td class="px-4 py-3 text-sm">${p.category}</td>
+      <td class="px-4 py-3 text-sm">৳${p.price}</td>
+      <td class="px-4 py-3 text-sm">${p.status}</td>
+      <td class="px-4 py-3 text-sm">
+        <button onclick="viewProperty('${
+          p.id
+        }')" class="px-2 py-1 text-xs border rounded">Details</button>
+        ${
+          p.status === "pending"
+            ? `<button onclick="approveProperty('${p.id}')" class="px-2 py-1 text-xs border rounded bg-green-600 text-white">Approve</button>`
+            : ""
+        }
+        <button onclick="rejectProperty('${
+          p.id
+        }')" class="px-2 py-1 text-xs border rounded text-red-600">Reject</button>
+      </td>
+    </tr>
+  `
+          )
+          .join("");
+      }
+
+      /* ---------------------------
+   Reviews
+---------------------------*/
+      function renderReviews() {
+        const container = $("reviewsList");
+        container.innerHTML = reviews
+          .map(
+            (r) => `
+    <div class="bg-white rounded p-3 flex justify-between items-start shadow">
+      <div>
+        <div class="font-semibold">${
+          r.user
+        } — <span class="text-sm text-slate-500">${getPropertyTitle(
+              r.propId
+            )}</span></div>
+        <div class="text-sm text-slate-600 mt-1">Rating: ${r.rating} / 5</div>
+        <div class="text-sm mt-2">${r.text}</div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button onclick="toggleReview('${
+          r.id
+        }')" class="px-3 py-1 text-sm border rounded">${
+              r.status === "visible" ? "Hide" : "Show"
+            }</button>
+        <button onclick="deleteReview('${
+          r.id
+        }')" class="px-3 py-1 text-sm border rounded text-red-600">Delete</button>
+      </div>
+    </div>
+  `
+          )
+          .join("");
+      }
+
+      /* ---------------------------
+   Reports
+---------------------------*/
+      function renderReports() {
+        const container = $("reportsList");
+        container.innerHTML = reports
+          .map(
+            (rep) => `
+    <div class="bg-white rounded p-3 shadow flex justify-between items-start">
+      <div>
+        <div class="font-semibold">${rep.type} — <span class="text-sm text-slate-500">${rep.reporter}</span></div>
+        <div class="text-sm text-slate-600 mt-1">Target: ${rep.target}</div>
+        <div class="text-sm mt-2">${rep.note}</div>
+        <div class="text-xs mt-2 text-slate-400">Status: ${rep.status}</div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button onclick="resolveReport('${rep.id}')" class="px-3 py-1 bg-green-600 text-white rounded text-sm">Resolve</button>
+        <button onclick="escalateReport('${rep.id}')" class="px-3 py-1 border rounded text-sm">Escalate</button>
+      </div>
+    </div>
+  `
+          )
+          .join("");
+      }
+
+      /* ---------------------------
+   Actions / Handlers
+---------------------------*/
+      function getUserName(uid) {
+        const u = users.find((x) => x.id === uid);
+        return u ? u.name : "Unknown";
+      }
+      function getPropertyTitle(pid) {
+        const p = properties.find((x) => x.id === pid);
+        return p ? p.title : "Unknown";
+      }
+
+      function viewUser(id) {
+        const u = users.find((x) => x.id === id);
+        if (!u) return;
+        $("modalTitle").innerText = `User: ${u.name}`;
+        $("modalBody").innerHTML = `
+    <div><strong>Email:</strong> ${u.email}</div>
+    <div><strong>Role:</strong> ${u.role}</div>
+    <div><strong>Status:</strong> ${u.status}</div>
+  `;
+        $("modalDetails").show;
+        openDetailsModal();
+      }
+
+      function toggleUserStatus(id) {
+        const u = users.find((x) => x.id === id);
+        if (!u) return;
+        u.status = u.status === "active" ? "suspended" : "active";
+        renderUsers();
+      }
+
+      function deleteUser(id) {
+        confirmAction("Delete this user?", () => {
+          users = users.filter((u) => u.id !== id);
+          renderUsers();
+          renderOverview();
+        });
+      }
+
+      /* Properties */
+      function viewProperty(id) {
+        const p = properties.find((x) => x.id === id);
+        if (!p) return;
+        $("modalTitle").innerText = `Property: ${p.title}`;
+        $("modalBody").innerHTML = `
+    <div class="grid grid-cols-2 gap-4">
+      <div><img src="${p.img}" class="w-full h-48 object-cover rounded" /></div>
+      <div>
+        <div><strong>Owner:</strong> ${getUserName(p.ownerId)}</div>
+        <div><strong>Category:</strong> ${p.category}</div>
+        <div><strong>Price:</strong> ৳${p.price}</div>
+        <div><strong>Status:</strong> ${p.status}</div>
+        <div><strong>Contact:</strong> ${p.contact || "N/A"}</div>
+        ${
+          p.video
+            ? `<div class="mt-2"><a href="${p.video}" target="_blank" class="text-blue-600 underline">View Video</a></div>`
+            : ""
+        }
+      </div>
+    </div>
+    <div class="mt-3 text-sm">${p.description || ""}</div>
+  `;
+        openDetailsModal();
+      }
+
+      function approveProperty(id) {
+        const p = properties.find((x) => x.id === id);
+        if (!p) return;
+        p.status = "available";
+        renderPropertiesTable();
+        renderOverview();
+        showToast("Property approved");
+      }
+
+      function rejectProperty(id) {
+        confirmAction("Reject this property?", () => {
+          properties = properties.filter((p) => p.id !== id);
+          renderPropertiesTable();
+          renderOverview();
+          showToast("Property rejected and removed");
+        });
+      }
+
+      /* Reviews */
+      function toggleReview(id) {
+        const r = reviews.find((x) => x.id === id);
+        if (!r) return;
+        r.status = r.status === "visible" ? "hidden" : "visible";
+        renderReviews();
+      }
+      function deleteReview(id) {
+        confirmAction("Delete this review?", () => {
+          reviews = reviews.filter((r) => r.id !== id);
+          renderReviews();
+        });
+      }
+
+      /* Reports */
+      function resolveReport(id) {
+        const rep = reports.find((r) => r.id === id);
+        if (!rep) return;
+        rep.status = "resolved";
+        renderReports();
+        renderOverview();
+      }
+      function escalateReport(id) {
+        showToast("Report escalated to trust & safety team (demo)");
+      }
+
+      /* Confirm modal helpers */
+      let confirmCallback = null;
+      function confirmAction(text, cb) {
+        $("confirmText").innerText = text;
+        confirmCallback = cb;
+        $("modalConfirm").classList.remove("hidden");
+      }
+      function hideConfirm() {
+        $("modalConfirm").classList.add("hidden");
+        confirmCallback = null;
+      }
+      function confirmYes() {
+        if (confirmCallback) confirmCallback();
+        hideConfirm();
+      }
+
+      /* Details modal */
+      function openDetailsModal() {
+        $("modalDetails").classList.remove("hidden");
+      }
+      function closeDetailsModal() {
+        $("modalDetails").classList.add("hidden");
+      }
+
+      /* Global search */
+      function applyGlobalSearch() {
+        // rerender current shown page
+        const visible = document.querySelector(".page:not(.hidden)");
+        if (!visible) return;
+        const id = visible.id;
+        if (id === "page-users") renderUsers();
+        if (id === "page-properties") renderPropertiesTable();
+        if (id === "page-reviews") renderReviews();
+      }
+
+      /* Export CSV */
+      function toCSV(rows) {
+        return rows
+          .map((r) =>
+            Object.values(r)
+              .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+              .join(",")
+          )
+          .join("\n");
+      }
+      function exportCSVUsers() {
+        const rows = [
+          ["id", "name", "email", "role", "status"],
+          ...users.map((u) => [u.id, u.name, u.email, u.role, u.status]),
+        ];
+        downloadFile(
+          "users.csv",
+          toCSV(
+            rows.map((r) =>
+              Object.fromEntries(Object.entries(r).map((v, i) => [i, v]))
+            )
+          )
+        );
+      }
+      function exportPropertiesCSV() {
+        const rows = [
+          ["id", "title", "ownerId", "category", "price", "status"],
+          ...properties.map((p) => [
+            p.id,
+            p.title,
+            p.ownerId,
+            p.category,
+            p.price,
+            p.status,
+          ]),
+        ];
+        downloadFile(
+          "properties.csv",
+          toCSV(
+            rows.map((r) =>
+              Object.fromEntries(Object.entries(r).map((v, i) => [i, v]))
+            )
+          )
+        );
+      }
+      function exportReviewsCSV() {
+        const rows = [
+          ["id", "propId", "user", "rating", "text", "status"],
+          ...reviews.map((r) => [
+            r.id,
+            r.propId,
+            r.user,
+            r.rating,
+            r.text,
+            r.status,
+          ]),
+        ];
+        downloadFile(
+          "reviews.csv",
+          toCSV(
+            rows.map((r) =>
+              Object.fromEntries(Object.entries(r).map((v, i) => [i, v]))
+            )
+          )
+        );
+      }
+      function exportCSVAll() {
+        exportCSVUsers();
+        exportPropertiesCSV();
+      }
+
+      function downloadFile(filename, content) {
+        const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", filename);
+        link.style.visibility = "hidden";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      /* ---------------------------
+   Tiny utilities & init
+---------------------------*/
+      function showToast(msg) {
+        const t = document.createElement("div");
+        t.className =
+          "fixed right-6 bottom-6 bg-black text-white px-4 py-2 rounded shadow";
+        t.innerText = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2200);
+      }
+
+      /* For compatibility with earlier navTo calls */
+      document.addEventListener("DOMContentLoaded", () => {
+        navTo("page-overview"); // show overview by default
+        renderOverview();
+      });
+
+      /* Simple admin functions: save settings, clear resolved, etc. */
+      function savePlatformSettings() {
+        showToast("Settings saved (demo)");
+      }
+      function resetPlatformSettings() {
+        $("settingPlatformName").value = "";
+        $("settingContactEmail").value = "";
+        showToast("Reset");
+      }
+      function clearResolvedReports() {
+        reports = reports.filter((r) => r.status !== "resolved");
+        renderReports();
+        showToast("Cleared resolved reports");
+      }
+    </script>
+  </body>
+</html>

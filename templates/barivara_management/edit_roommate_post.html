@@ -1,0 +1,162 @@
+{% extends 'base/main.html' %} {% load static %} {% block title %}Edit Roommate
+Post | Bari Vara{% endblock %} {% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-3xl mx-auto px-4">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-sm border p-6 mb-6">
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">Edit Roommate Post</h1>
+      <p class="text-gray-600">Update your roommate requirement details</p>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white rounded-lg shadow-sm border p-6">
+      <form
+        method="POST"
+        action="{% url 'edit_roommate_post' post.id %}"
+        class="space-y-6"
+      >
+        {% csrf_token %} {% if form.errors %}
+        <div
+          class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg"
+        >
+          <p class="font-medium">Please correct the following errors:</p>
+          <ul class="list-disc list-inside mt-2">
+            {% for field in form %} {% for error in field.errors %}
+            <li>{{ field.label }}: {{ error }}</li>
+            {% endfor %} {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <!-- Property Selection -->
+        <div>
+          <label
+            for="{{ form.property.id_for_label }}"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            {{ form.property.label }} <span class="text-red-500">*</span>
+          </label>
+          {{ form.property }}
+        </div>
+
+        <!-- Title -->
+        <div>
+          <label
+            for="{{ form.title.id_for_label }}"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            {{ form.title.label }} <span class="text-red-500">*</span>
+          </label>
+          {{ form.title }}
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label
+            for="{{ form.description.id_for_label }}"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            {{ form.description.label }} <span class="text-red-500">*</span>
+          </label>
+          {{ form.description }}
+        </div>
+
+        <!-- Rent Share and Available From -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label
+              for="{{ form.rent_share.id_for_label }}"
+              class="block text-sm font-medium text-gray-700 mb-2"
+            >
+              {{ form.rent_share.label }} <span class="text-red-500">*</span>
+            </label>
+            {{ form.rent_share }}
+          </div>
+
+          <div>
+            <label
+              for="{{ form.available_from.id_for_label }}"
+              class="block text-sm font-medium text-gray-700 mb-2"
+            >
+              {{ form.available_from.label }}
+              <span class="text-red-500">*</span>
+            </label>
+            {{ form.available_from }}
+          </div>
+        </div>
+
+        <!-- Preferred Gender -->
+        <div>
+          <label
+            for="{{ form.preferred_gender.id_for_label }}"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            {{ form.preferred_gender.label }}
+            <span class="text-red-500">*</span>
+          </label>
+          {{ form.preferred_gender }}
+        </div>
+
+        <!-- Preferences -->
+        <div>
+          <label
+            for="{{ form.preferences.id_for_label }}"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            {{ form.preferences.label }}
+          </label>
+          {{ form.preferences }}
+        </div>
+
+        <!-- Contact Phone -->
+        <div>
+          <label
+            for="{{ form.contact_phone.id_for_label }}"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            {{ form.contact_phone.label }} <span class="text-red-500">*</span>
+          </label>
+          {{ form.contact_phone }}
+        </div>
+
+        <!-- Post Info -->
+        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+          <p class="text-sm text-gray-600">
+            <span class="font-medium">Originally posted:</span> {{ post.created_at|date:"M d, Y" }}
+          </p>
+          <p class="text-sm text-gray-600 mt-1">
+            <span class="font-medium">Status:</span>
+            {% if post.is_active %}
+            <span class="text-green-600 font-medium">Active</span>
+            {% else %}
+            <span class="text-gray-600 font-medium">Inactive</span>
+            {% endif %}
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex space-x-4">
+          <button
+            type="submit"
+            class="flex-1 bg-orange-600 text-white py-3 rounded-lg hover:bg-orange-700 transition font-medium"
+          >
+            Update Post
+          </button>
+          <a
+            href="{% url 'roommate_posts' %}"
+            class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 transition text-center font-medium"
+          >
+            Cancel
+          </a>
+          <a
+            href="{% url 'delete_roommate_post' post.id %}"
+            class="bg-red-100 text-red-700 px-6 py-3 rounded-lg hover:bg-red-200 transition font-medium"
+          >
+            Delete
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

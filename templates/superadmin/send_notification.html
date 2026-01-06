@@ -1,0 +1,121 @@
+{%extends "superadmin/base.html" %}
+
+{% block title %}Send Notification{% endblock %}
+
+{% block page_title %}Send Notification{% endblock %}
+{% block page_subtitle %}Send notifications to platform users{% endblock %}
+
+{% block content %}
+<!-- Notification Form -->
+      <div class="bg-white rounded-lg shadow p-8">
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="mb-6">
+            <label class="flex items-center">
+              <input
+                type="checkbox"
+                name="send_to_all"
+                class="mr-2"
+                id="sendToAll"
+                onchange="toggleUserSelect()"
+              />
+              <span class="text-sm font-medium text-gray-700"
+                >Send to all users</span
+              >
+            </label>
+          </div>
+
+          <div class="mb-6" id="userSelectDiv">
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >Select User</label
+            >
+            <select
+              name="recipient_id"
+              class="w-full border border-gray-300 rounded-lg px-4 py-3"
+              id="userSelect"
+            >
+              <option value="">Choose a user...</option>
+              {% for user in users %}
+              <option value="{{ user.id }}">
+                {{ user.name }} ({{ user.email }}) - {{ user.user_type|title }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >Notification Type</label
+            >
+            <select
+              name="notification_type"
+              class="w-full border border-gray-300 rounded-lg px-4 py-3"
+              required
+            >
+              <option value="info">Info</option>
+              <option value="success">Success</option>
+              <option value="warning">Warning</option>
+              <option value="error">Error</option>
+              <option value="promotion">Promotion</option>
+            </select>
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >Title</label
+            >
+            <input
+              type="text"
+              name="title"
+              class="w-full border border-gray-300 rounded-lg px-4 py-3"
+              placeholder="Notification title"
+              required
+            />
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >Message</label
+            >
+            <textarea
+              name="message"
+              rows="6"
+              class="w-full border border-gray-300 rounded-lg px-4 py-3"
+              placeholder="Write your message here..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="flex justify-end space-x-4">
+            <a
+              href="{% url 'superadmin:dashboard' %}"
+              class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </a>
+            <button
+              type="submit"
+              class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+              Send Notification
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Recent Notifications -->
+      <div class="mt-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">
+          Recent Notifications
+        </h2>
+        <div class="bg-white rounded-lg shadow">
+          <a
+            href="{% url 'superadmin:notifications_list' %}"
+            class="block p-4 text-blue-600 hover:bg-blue-50 text-center"
+          >
+            View All Notifications
+          </a>
+        </div>
+      </div>
+{% endblock %}

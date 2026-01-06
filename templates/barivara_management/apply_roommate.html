@@ -1,0 +1,139 @@
+{% extends 'base/main.html' %} {% load static %} {% block title %} Apply for
+Roommate | Bari Vara {% endblock %} {% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-3xl mx-auto px-4">
+    <!-- Back Button -->
+    <div class="mb-6">
+      <a
+        href="{% url 'roommate_posts' %}"
+        class="text-purple-600 hover:text-purple-700 flex items-center"
+      >
+        <svg
+          class="w-5 h-5 mr-2"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M10 19l-7-7m0 0l7-7m-7 7h18"
+          ></path>
+        </svg>
+        Back to Roommate Posts
+      </a>
+    </div>
+
+    <!-- Application Form -->
+    <div class="bg-white rounded-lg shadow-sm border p-8">
+      <h1 class="text-2xl font-bold text-gray-900 mb-2">Apply for Roommate</h1>
+      <p class="text-gray-600 mb-6">
+        Submit your application to become a roommate
+      </p>
+
+      <!-- Post Info -->
+      <div class="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-6">
+        <h3 class="font-semibold text-gray-900 mb-2">{{ post.title }}</h3>
+        <div class="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <span class="text-gray-600">Property:</span>
+            <span class="font-medium text-gray-900 ml-2"
+              >{{ post.property.title }}</span
+            >
+          </div>
+          <div>
+            <span class="text-gray-600">Location:</span>
+            <span class="font-medium text-gray-900 ml-2"
+              >{{ post.property.location }}</span
+            >
+          </div>
+          <div>
+            <span class="text-gray-600">Rent Share:</span>
+            <span class="font-medium text-purple-600 ml-2"
+              >৳{{ post.rent_share }}/month</span
+            >
+          </div>
+          <div>
+            <span class="text-gray-600">Preferred Gender:</span>
+            <span class="font-medium text-gray-900 ml-2"
+              >{{ post.get_preferred_gender_display }}</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Application Form -->
+      <form method="POST">
+        {% csrf_token %}
+        <div class="mb-6">
+          <label
+            for="message"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            Why do you want to be a roommate?
+            <span class="text-red-500">*</span>
+          </label>
+          <textarea
+            id="message"
+            name="message"
+            rows="6"
+            required
+            class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500"
+            placeholder="Tell the poster about yourself, your lifestyle, habits, and why you would be a good roommate..."
+          ></textarea>
+          <p class="text-sm text-gray-500 mt-2">
+            Be honest and detailed. This helps the poster make an informed
+            decision.
+          </p>
+        </div>
+
+        <!-- Guidelines -->
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+          <h4 class="font-semibold text-blue-900 mb-2 flex items-center">
+            <svg
+              class="w-5 h-5 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              ></path>
+            </svg>
+            Application Tips
+          </h4>
+          <ul class="text-sm text-blue-800 space-y-1">
+            <li>• Introduce yourself briefly (name, occupation/study)</li>
+            <li>• Mention your habits and lifestyle preferences</li>
+            <li>• Explain why you're looking for a roommate</li>
+            <li>
+              • Share any relevant information (cleanliness, schedule, etc.)
+            </li>
+            <li>• Be respectful and professional</li>
+          </ul>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-4">
+          <button
+            type="submit"
+            class="flex-1 bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition font-medium"
+          >
+            Submit Application
+          </button>
+          <a
+            href="{% url 'roommate_posts' %}"
+            class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium"
+          >
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{%extends "superadmin/base.html" %} {% block title %}Feature Property{% endblock
+%} {% block page_title %}Feature Property{% endblock %} {% block page_subtitle
+%}Pay with SSLCommerz to feature this property{% endblock %} {% block content %}
+<div class="max-w-2xl mx-auto">
+  <h1 class="text-3xl font-bold text-gray-900 mb-8">
+    Feature Property: {{ property.title }}
+  </h1>
+
+  <div class="bg-white rounded-lg shadow p-8">
+    <!-- Property Info -->
+    <div class="mb-8 p-4 bg-gray-50 rounded-lg">
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Property Details</h3>
+      <p class="text-gray-600">Owner: {{ property.user.name }}</p>
+      <p class="text-gray-600">Location: {{ property.address }}</p>
+      <p class="text-gray-600">Price: ৳{{ property.price }}/month</p>
+    </div>
+
+    <!-- Payment Form -->
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-2">
+          Amount (৳)
+        </label>
+        <input
+          type="number"
+          name="amount"
+          value="{{ default_price }}"
+          step="0.01"
+          class="w-full border border-gray-300 rounded-lg px-4 py-3 bg-gray-50"
+          required
+          readonly
+        />
+        <p class="text-sm text-gray-500 mt-1">
+          Default featured property price from platform settings
+        </p>
+      </div>
+
+      <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-2">
+          Featured Duration (days)
+        </label>
+        <input
+          type="number"
+          name="days"
+          value="{{ default_days }}"
+          class="w-full border border-gray-300 rounded-lg px-4 py-3 bg-gray-50"
+          required
+          readonly
+        />
+        <p class="text-sm text-gray-500 mt-1">
+          Default featured duration from platform settings
+        </p>
+      </div>
+
+      <!-- Payment Summary -->
+      <div
+        class="mb-8 p-6 bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-lg border-2 border-yellow-300"
+      >
+        <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+          <svg
+            class="w-6 h-6 mr-2 text-yellow-600"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path
+              d="M10 2l2.5 5.5L18 8.5l-4.5 4.5L15 19l-5-3-5 3 1.5-6L2 8.5l5.5-1L10 2z"
+            />
+          </svg>
+          Payment Summary
+        </h3>
+        <div class="space-y-2">
+          <div class="flex justify-between text-gray-700">
+            <span>Feature Duration:</span>
+            <span class="font-semibold">{{ default_days }} days</span>
+          </div>
+          <div class="flex justify-between text-gray-700">
+            <span>Payment Method:</span>
+            <span class="font-semibold">SSLCommerz (Card/Mobile Banking)</span>
+          </div>
+          <div class="h-px bg-yellow-300 my-3"></div>
+          <div class="flex justify-between text-lg font-bold text-gray-900">
+            <span>Total Amount:</span>
+            <span class="text-yellow-600">৳{{ default_price }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end space-x-4">
+        <a
+          href="{% url 'superadmin:property_detail' property.id %}"
+          class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition"
+        >
+          Cancel
+        </a>
+        <button
+          type="submit"
+          class="px-8 py-3 bg-gradient-to-r from-yellow-500 to-yellow-600 text-white rounded-lg hover:from-yellow-600 hover:to-yellow-700 transition shadow-lg flex items-center"
+        >
+          <svg
+            class="w-5 h-5 mr-2"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+            />
+          </svg>
+          Pay ৳{{ default_price }} with SSLCommerz
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

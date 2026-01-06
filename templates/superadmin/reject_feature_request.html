@@ -1,0 +1,135 @@
+{%extends "superadmin/base.html" %}
+
+{% block title %}Reject Feature Request{% endblock %}
+
+{% block page_title %}Reject Feature Request{% endblock %}
+{% block page_subtitle %}Decline feature request with reason{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+          <!-- Request Details -->
+          <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">
+              Request Details
+            </h2>
+
+            <div class="space-y-4">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1"
+                    >Property</label
+                  >
+                  <p class="text-gray-900 font-semibold">
+                    {{ feature_request.home_property.title }}
+                  </p>
+                  <p class="text-sm text-gray-500">
+                    {{ feature_request.home_property.address }}
+                  </p>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1"
+                    >Owner</label
+                  >
+                  <p class="text-gray-900">
+                    {{ feature_request.owner.first_name }} {{
+                    feature_request.owner.last_name }}
+                  </p>
+                  <p class="text-sm text-gray-500">
+                    {{ feature_request.owner.email }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1"
+                    >Requested Duration</label
+                  >
+                  <p class="text-gray-900">
+                    {{ feature_request.requested_days }} days
+                  </p>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1"
+                    >Requested On</label
+                  >
+                  <p class="text-gray-900">
+                    {{ feature_request.requested_at|date:"F d, Y" }}
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1"
+                  >Owner's Message</label
+                >
+                {% if feature_request.message %}
+                <p class="text-gray-700 bg-gray-50 p-3 rounded">
+                  {{ feature_request.message }}
+                </p>
+                {% else %}
+                <p class="text-gray-400 italic">No message provided</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Rejection Form -->
+          <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold text-red-600 mb-4">
+              <i class="fas fa-exclamation-triangle mr-2"></i>Reject This
+              Request
+            </h2>
+
+            <form method="post" class="space-y-4">
+              {% csrf_token %}
+
+              <div>
+                <label
+                  for="admin_notes"
+                  class="block text-sm font-medium text-gray-700 mb-2"
+                >
+                  Reason for Rejection <span class="text-red-500">*</span>
+                </label>
+                <textarea
+                  id="admin_notes"
+                  name="admin_notes"
+                  rows="5"
+                  required
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                  placeholder="Please provide a clear reason for rejecting this request. This will be sent to the owner."
+                ></textarea>
+                <p class="text-sm text-gray-500 mt-2">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  Be professional and clear. The owner will receive this
+                  message.
+                </p>
+              </div>
+
+              <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                <p class="text-sm text-red-700">
+                  <strong>Warning:</strong> This action cannot be undone. The
+                  owner will be notified via email about the rejection.
+                </p>
+              </div>
+
+              <div class="flex gap-3">
+                <button
+                  type="submit"
+                  class="flex-1 bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition font-semibold"
+                >
+                  <i class="fas fa-times mr-2"></i>Reject Request
+                </button>
+                <a
+                  href="{% url 'superadmin:feature_requests' %}"
+                  class="flex-1 text-center bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 transition font-semibold"
+                >
+                  Cancel
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+{% endblock %}

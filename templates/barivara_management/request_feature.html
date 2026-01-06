@@ -1,0 +1,224 @@
+{% extends "base/main.html" %} {% load static %} {% load home_filters %}  {% block content %}
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+  <div class="mb-6">
+    <a href="{% url 'owner_dashboard' %}" class="text-blue-600 hover:text-blue-800">
+      <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+    </a>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-lg p-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">
+      <i class="fas fa-star text-yellow-500 mr-2"></i>Request Featured Listing
+    </h1>
+
+    <!-- Property Info -->
+    <div class="bg-gray-50 rounded-lg p-6 mb-6">
+      <h2 class="text-xl font-semibold text-gray-800 mb-3">Property Details</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1"
+            >Property Name</label
+          >
+          <p class="text-gray-900 font-semibold">{{ property.title }}</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1"
+            >Type</label
+          >
+          <p class="text-gray-900">{{ property.home_type|get_home_type_display }}</p>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-sm font-medium text-gray-700 mb-1"
+            >Address</label
+          >
+          <p class="text-gray-900">{{ property.address }}</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1"
+            >Rent</label
+          >
+          <p class="text-gray-900 font-semibold">৳{{ property.price }}/month</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1"
+            >Current Status</label
+          >
+          <p class="text-gray-900">
+            {% if property.is_rented %}
+            <span class="px-2 py-1 bg-red-100 text-red-800 rounded-full text-sm"
+              >Rented</span
+            >
+            {% else %}
+            <span
+              class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-sm"
+              >Available</span
+            >
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Featured Benefits -->
+    <div class="bg-blue-50 border-l-4 border-blue-500 p-6 mb-6">
+      <h3 class="text-lg font-semibold text-blue-900 mb-3">
+        <i class="fas fa-lightbulb mr-2"></i>Benefits of Featured Listing
+      </h3>
+      <ul class="space-y-2 text-blue-800">
+        <li>
+          <i class="fas fa-check text-green-600 mr-2"></i>Appear at the top of
+          home page
+        </li>
+        <li>
+          <i class="fas fa-check text-green-600 mr-2"></i>Get 5x more visibility
+        </li>
+        <li>
+          <i class="fas fa-check text-green-600 mr-2"></i>Highlighted with
+          special badge
+        </li>
+        <li>
+          <i class="fas fa-check text-green-600 mr-2"></i>Priority in search
+          results
+        </li>
+        <li>
+          <i class="fas fa-check text-green-600 mr-2"></i>Faster rental
+          inquiries
+        </li>
+      </ul>
+    </div>
+
+    <!-- Request Form -->
+    <form method="post" class="space-y-6">
+      {% csrf_token %}
+
+      <div>
+        <label
+          for="requested_days"
+          class="block text-sm font-medium text-gray-700 mb-2"
+        >
+          Featured Duration <span class="text-red-500">*</span>
+        </label>
+        <select
+          id="requested_days"
+          name="requested_days"
+          required
+          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        >
+          <option value="7">7 Days - ৳1,000</option>
+          <option value="15">15 Days - ৳1,800</option>
+          <option value="30" selected>30 Days - ৳3,000</option>
+          <option value="60">60 Days - ৳5,500</option>
+          <option value="90">90 Days - ৳7,500</option>
+        </select>
+        <p class="text-sm text-gray-500 mt-2">
+          <i class="fas fa-info-circle mr-1"></i>
+          Approximate pricing. Admin will contact you for payment confirmation.
+        </p>
+      </div>
+
+      <div>
+        <label
+          for="message"
+          class="block text-sm font-medium text-gray-700 mb-2"
+        >
+          Additional Message (Optional)
+        </label>
+        <textarea
+          id="message"
+          name="message"
+          rows="4"
+          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          placeholder="Any special requests or notes for the admin..."
+        ></textarea>
+      </div>
+
+      <!-- Pricing Note -->
+      <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+        <h4 class="font-semibold text-yellow-900 mb-2">
+          <i class="fas fa-coins mr-2"></i>Payment Information
+        </h4>
+        <p class="text-sm text-yellow-800">
+          After submitting this request, our admin team will review it and
+          contact you via email or phone for payment confirmation. You can pay
+          using bKash, Nagad, Rocket, or Bank Transfer. Your property will be
+          featured immediately after payment verification.
+        </p>
+      </div>
+
+      <!-- Terms -->
+      <div class="bg-gray-50 rounded-lg p-4">
+        <label class="flex items-start">
+          <input
+            type="checkbox"
+            required
+            class="mt-1 mr-3 w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <span class="text-sm text-gray-700">
+            I understand that this is a request and requires admin approval and
+            payment confirmation. I agree to the
+            <a href="#" class="text-blue-600 hover:underline"
+              >terms and conditions</a
+            >
+            for featured listings.
+          </span>
+        </label>
+      </div>
+
+      <!-- Submit Buttons -->
+      <div class="flex gap-4">
+        <button
+          type="submit"
+          class="flex-1 bg-blue-600 text-white px-8 py-4 rounded-lg hover:bg-blue-700 transition font-semibold text-lg"
+        >
+          <i class="fas fa-paper-plane mr-2"></i>Submit Feature Request
+        </button>
+        <a
+          href="{% url 'owner_dashboard' %}"
+          class="flex-1 text-center bg-gray-200 text-gray-700 px-8 py-4 rounded-lg hover:bg-gray-300 transition font-semibold text-lg"
+        >
+          Cancel
+        </a>
+      </div>
+    </form>
+
+    <!-- FAQ Section -->
+    <div class="mt-8 pt-8 border-t border-gray-200">
+      <h3 class="text-xl font-semibold text-gray-800 mb-4">
+        Frequently Asked Questions
+      </h3>
+      <div class="space-y-4">
+        <div>
+          <h4 class="font-semibold text-gray-700">
+            How long does approval take?
+          </h4>
+          <p class="text-gray-600 text-sm mt-1">
+            Usually within 24 hours of payment confirmation.
+          </p>
+        </div>
+        <div>
+          <h4 class="font-semibold text-gray-700">
+            What payment methods are accepted?
+          </h4>
+          <p class="text-gray-600 text-sm mt-1">
+            bKash, Nagad, Rocket, Bank Transfer, and Cash.
+          </p>
+        </div>
+        <div>
+          <h4 class="font-semibold text-gray-700">
+            Can I extend my featured duration?
+          </h4>
+          <p class="text-gray-600 text-sm mt-1">
+            Yes, you can submit a new request before your current one expires.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .fas {
+    display: inline-block;
+  }
+</style>
+{% endblock %}

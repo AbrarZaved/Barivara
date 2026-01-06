@@ -1,0 +1,486 @@
+{% extends 'base/main.html' %} {% load static %} {% load home_filters %} 
+{% block content %}
+
+
+<!-- Additional CSS for Student Corner -->
+<link rel="stylesheet" type="text/css" href="{% static 'css/student.css' %}" />
+
+<!-- Search Section -->
+<section class="bg-blue-50 py-8">
+  <div class="max-w-4xl mx-auto px-4">
+    <h2 class="text-2xl font-semibold text-center mb-6">
+      Find Student Properties
+    </h2>
+    {% include 'base/search_form.html' %}
+  </div>
+</section>
+
+<!-- Hero Section -->
+<section class="max-w-7xl mx-auto px-4 py-12">
+  <div
+    class="student-hero text-white rounded-2xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-10 relative overflow-hidden"
+  >
+    <!-- TEXT + SEARCH -->
+    <div class="md:w-1/2 z-10 text-center md:text-left">
+      <h2 class="text-3xl md:text-4xl font-bold mb-4 leading-tight">
+        Get access to 10,000 students hostels across
+        <span class="text-yellow-300">Bangladesh</span>
+      </h2>
+      <p class="text-lg mb-8 opacity-90">
+        We provide clean and hygienic student hostels in affordable prices with
+        safe and secure environments.
+      </p>
+    </div>
+
+    <!-- IMAGE -->
+    <div class="md:w-1/2 flex justify-center md:justify-end">
+      <img
+        src="https://img.freepik.com/premium-photo/excited-young-student-girl-posing-holding-tablet-computer-backpack-standing-yellow-background-ready-back-school_74952-4752.jpg?w=1060"
+        alt="Student"
+        class="w-64 md:w-80 lg:w-96 h-auto rounded-xl shadow-xl"
+      />
+    </div>
+  </div>
+</section>
+
+<!-- Main Content Area -->
+<div class="max-w-7xl mx-auto px-4 space-y-16 py-8">
+  <!-- Affordable Student Listings -->
+  <section class="relative">
+    <h2 class="text-2xl font-semibold mb-6">Affordable Student Listings</h2>
+    <button
+      onclick="scrollContainer('affordable-scroll', -1)"
+      class="scroll-button left-2"
+    >
+      ❮
+    </button>
+    <div id="affordable-scroll" class="scroll-container pl-12 pr-12 pb-4">
+      {% for property in student_properties %}
+      <div class="bg-white rounded-xl shadow-md w-72 shrink-0 overflow-hidden">
+        <img
+          src="{{ property.image1.url }}"
+          alt="{{ property.title }}"
+          class="w-full h-48 object-cover"
+          onerror="this.src='https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=80'"
+        />
+        <div class="p-4 space-y-2">
+          <h4 class="text-lg font-semibold text-gray-800">
+            {{ property.title }}
+          </h4>
+          <p class="text-sm text-gray-500">📍 {{ property.location }}</p>
+          <div
+            class="flex items-center justify-between text-xs text-gray-600 mt-2"
+          >
+            <span>🛏 {{ property.bedrooms }} Beds</span>
+            <span>🛁 {{ property.bathrooms }} Baths</span>
+            <span>📐 {{ property.area }} sqft</span>
+          </div>
+          <p class="text-blue-600 font-bold text-xl mt-2">
+            ৳ {{ property.price }} /Month
+          </p>
+          <div class="text-xs text-gray-500 mt-1">
+            <span class="bg-gray-100 px-2 py-1 rounded"
+              >{{ property.home_type|get_home_type_display }}</span
+            >
+          </div>
+          {% if property.amenities %}
+          <p class="text-xs text-gray-600">🏠 {{ property.amenities }}</p>
+          {% endif %}
+          <a
+            href="/property/{{ property.slug }}"
+            class="inline-block mt-3 bg-blue-600 text-white text-sm px-4 py-2 rounded hover:bg-blue-700 transition"
+            >View Details →</a
+          >
+        </div>
+      </div>
+      {% empty %}
+      <div class="text-center py-12 text-gray-500">
+        <div class="text-6xl mb-4">🏠</div>
+        <p class="text-lg font-medium">No student properties available</p>
+        <p class="text-sm">
+          Check back later for new student-friendly listings
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+    <button
+      onclick="scrollContainer('affordable-scroll', 1)"
+      class="scroll-button right-2"
+    >
+      ❯
+    </button>
+  </section>
+
+  <!-- Find Roommates Section -->
+   
+  <section
+    class="relative bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-6"
+  >
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h2 class="text-2xl font-semibold flex items-center">
+          <span class="text-3xl mr-3">👥</span>
+          Find Your Perfect Roommate
+        </h2>
+        <p class="text-gray-600 mt-1">
+          Connect with students looking to share accommodations
+        </p>
+      </div>
+      <div class="flex space-x-3">
+        {% if user.is_authenticated and user.user_type == 'customer' %}
+        <a
+          href="{% url 'create_roommate_post' %}"
+          class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition text-sm font-medium"
+        >
+          Post Requirement
+        </a>
+        {% endif %}
+        <a
+          href="{% url 'roommate_posts' %}"
+          class="bg-white text-purple-600 px-4 py-2 rounded-lg hover:bg-gray-50 transition text-sm font-medium border border-purple-200"
+        >
+          View All Posts
+        </a>
+      </div>
+    </div>
+
+    {% if featured_roommate_posts %}
+    <button
+      onclick="scrollContainer('roommate-scroll', -1)"
+      class="scroll-button left-2"
+    >
+      ❮
+    </button>
+    <div id="roommate-scroll" class="scroll-container pl-12 pr-12 pb-4">
+      {% for post in featured_roommate_posts %}
+      <div
+        class="bg-white rounded-xl shadow-md w-80 shrink-0 overflow-hidden hover:shadow-lg transition"
+      >
+        <!-- Property Image -->
+        <div class="relative h-40">
+          {% if post.property.image1 %}
+          <img
+            src="{{ post.property.image1.url }}"
+            alt="{{ post.property.title }}"
+            class="w-full h-full object-cover"
+          />
+          {% else %}
+          <div
+            class="w-full h-full bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center"
+          >
+            <svg
+              class="w-12 h-12 text-purple-300"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+              ></path>
+            </svg>
+          </div>
+          {% endif %}
+          <!-- Gender Badge -->
+          <div class="absolute top-2 right-2">
+            <span
+              class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-white shadow-sm {% if post.preferred_gender == 'male' %}text-blue-700 {% elif post.preferred_gender == 'female' %}text-pink-700 {% else %}text-purple-700{% endif %}"
+            >
+              {% if post.preferred_gender == 'male' %}👨 Male {% elif post.preferred_gender == 'female' %}👩 Female {% else %}👥 Any{% endif %}
+            </span>
+          </div>
+        </div>
+
+        <div class="p-4">
+          <!-- Title -->
+          <h4 class="font-semibold text-gray-900 mb-2 line-clamp-2">
+            {{ post.title }}
+          </h4>
+
+          <!-- Location -->
+          <p class="text-sm text-gray-600 mb-2 flex items-center">
+            <svg
+              class="w-4 h-4 mr-1"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+              ></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+              ></path>
+            </svg>
+            {{ post.property.location }}
+          </p>
+
+          <!-- Rent -->
+          <div class="mb-3">
+            <span class="text-xl font-bold text-purple-600"
+              >৳{{ post.rent_share|floatformat:0 }}</span
+            >
+            <span class="text-gray-600 text-sm">/month per person</span>
+          </div>
+
+          <!-- Available From -->
+          <p class="text-xs text-gray-500 mb-3">
+            Available from: {{ post.available_from|date:"M d, Y" }}
+          </p>
+
+          <!-- Description -->
+          <p class="text-sm text-gray-700 mb-4 line-clamp-2">
+            {{ post.description }}
+          </p>
+
+          <!-- Poster -->
+          <div
+            class="flex items-center mb-3 pb-3 border-t border-gray-100 pt-3"
+          >
+            <div
+              class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mr-2"
+            >
+              <span class="text-purple-600 font-semibold text-sm"
+                >{{ post.poster.name|first|upper }}</span
+              >
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-900">
+                {{ post.poster.name }}
+              </p>
+              <p class="text-xs text-gray-500">
+                {{ post.created_at|timesince }} ago
+              </p>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          {% if user.is_authenticated %} {% if user == post.poster %}
+          <a
+            href="{% url 'edit_roommate_post' post.id %}"
+            class="block text-center w-full bg-yellow-100 text-yellow-700 py-2 rounded-lg hover:bg-yellow-200 transition text-sm font-medium"
+          >
+            Edit Post
+          </a>
+          {% else %}
+          <div class="grid grid-cols-2 gap-2">
+            {% if request.user.user_type == 'customer' %}
+            <a
+              href="tel:{{ post.contact_phone }}"
+              class="text-center px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition text-sm font-medium"
+            >
+              📞 Call
+            </a>
+            {% endif %}
+            <a
+              href="{% url 'roommate_posts' %}"
+              class="text-center px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition text-sm font-medium"
+            >
+              View Details
+            </a>
+          </div>
+          
+          {% endif %} {% else %}
+          <a
+            href="{% url 'login' %}"
+            class="block text-center w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition text-sm font-medium"
+          >
+            Login to Contact
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button
+      onclick="scrollContainer('roommate-scroll', 1)"
+      class="scroll-button right-2"
+    >
+      ❯
+    </button>
+    {% else %}
+    <div class="text-center py-12">
+      <div class="text-6xl mb-4">👥</div>
+      <p class="text-lg font-medium text-gray-700">No Roommate Posts Yet</p>
+      <p class="text-sm text-gray-600 mb-4">
+        Be the first to post your roommate requirement!
+      </p>
+      {% if user.is_authenticated and user.user_type == 'customer' %}
+      <a
+        href="{% url 'create_roommate_post' %}"
+        class="inline-block bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition"
+      >
+        Create Post
+      </a>
+      {% else %}
+      <a
+        href="{% url 'login' %}"
+        class="inline-block bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition"
+      >
+        Login to Post
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Tips for Students -->
+  <section class="relative">
+    <h2 class="text-2xl font-semibold mb-6">Tips for Students</h2>
+    <button
+      onclick="scrollContainer('tips-scroll', -1)"
+      class="scroll-button left-2"
+    >
+      ❮
+    </button>
+    <div id="tips-scroll" class="scroll-container pl-12 pr-12 pb-4">
+      <div
+        class="bg-white rounded-xl shadow-md w-64 shrink-0 p-6 flex flex-col justify-center"
+      >
+        <h3 class="text-lg font-semibold mb-2">Budget Your Rent</h3>
+        <p class="text-gray-600 text-sm">
+          Rent should not exceed 30% of your monthly income or allowance.
+        </p>
+      </div>
+      <div
+        class="bg-white rounded-xl shadow-md w-64 shrink-0 p-6 flex flex-col justify-center"
+      >
+        <h3 class="text-lg font-semibold mb-2">Check Neighborhood</h3>
+        <p class="text-gray-600 text-sm">
+          Visit the area during different times to check safety and convenience.
+        </p>
+      </div>
+      <div
+        class="bg-white rounded-xl shadow-md w-64 shrink-0 p-6 flex flex-col justify-center"
+      >
+        <h3 class="text-lg font-semibold mb-2">Communicate with Owner</h3>
+        <p class="text-gray-600 text-sm">
+          Ask all questions upfront to avoid misunderstandings later.
+        </p>
+      </div>
+      <div
+        class="bg-white rounded-xl shadow-md w-64 shrink-0 p-6 flex flex-col justify-center"
+      >
+        <h3 class="text-lg font-semibold mb-2">Safety First</h3>
+        <p class="text-gray-600 text-sm">
+          Ensure the building has proper security and emergency exits.
+        </p>
+      </div>
+      <div
+        class="bg-white rounded-xl shadow-md w-64 shrink-0 p-6 flex flex-col justify-center"
+      >
+        <h3 class="text-lg font-semibold mb-2">Read the Lease</h3>
+        <p class="text-gray-600 text-sm">
+          Understand all terms and conditions before signing any agreement.
+        </p>
+      </div>
+      <div
+        class="bg-white rounded-xl shadow-md w-64 shrink-0 p-6 flex flex-col justify-center"
+      >
+        <h3 class="text-lg font-semibold mb-2">Keep Copies</h3>
+        <p class="text-gray-600 text-sm">
+          Maintain copies of all documents and payment receipts.
+        </p>
+      </div>
+    </div>
+    <button
+      onclick="scrollContainer('tips-scroll', 1)"
+      class="scroll-button right-2"
+    >
+      ❯
+    </button>
+  </section>
+
+  <!-- FAQs -->
+  <section>
+    <h2 class="text-2xl font-semibold mb-6">Frequently Asked Questions</h2>
+    <div class="space-y-4" x-data="{ open: 'faq1' }">
+      <!-- FAQ Item 1 -->
+      <div>
+        <button
+          class="faq-header"
+          @click="open = (open === 'faq1' ? '' : 'faq1')"
+        >
+          How do I book a student accommodation?
+          <span x-text="open === 'faq1' ? '−' : '+'"></span>
+        </button>
+        <div
+          x-show="open === 'faq1'"
+          x-transition
+          class="faq-content text-gray-700"
+        >
+          You can contact the property owner directly through our platform or
+          schedule a visit to see the accommodation first.
+        </div>
+      </div>
+      <!-- FAQ Item 2 -->
+      <div>
+        <button
+          class="faq-header"
+          @click="open = (open === 'faq2' ? '' : 'faq2')"
+        >
+          What documents do I need for renting?
+          <span x-text="open === 'faq2' ? '−' : '+'"></span>
+        </button>
+        <div
+          x-show="open === 'faq2'"
+          x-transition
+          class="faq-content text-gray-700"
+        >
+          Typically you'll need student ID, guardian's contact information, and
+          sometimes a security deposit. Requirements may vary by property.
+        </div>
+      </div>
+      <!-- FAQ Item 3 -->
+      <div>
+        <button
+          class="faq-header"
+          @click="open = (open === 'faq3' ? '' : 'faq3')"
+        >
+          Are utilities included in the rent?
+          <span x-text="open === 'faq3' ? '−' : '+'"></span>
+        </button>
+        <div
+          x-show="open === 'faq3'"
+          x-transition
+          class="faq-content text-gray-700"
+        >
+          This varies by property. Some include electricity, water, and
+          internet, while others charge separately. Check the property details
+          for specific information.
+        </div>
+      </div>
+      <!-- FAQ Item 4 -->
+      <div>
+        <button
+          class="faq-header"
+          @click="open = (open === 'faq4' ? '' : 'faq4')"
+        >
+          Can I get a refund if I cancel my booking?
+          <span x-text="open === 'faq4' ? '−' : '+'"></span>
+        </button>
+        <div
+          x-show="open === 'faq4'"
+          x-transition
+          class="faq-content text-gray-700"
+        >
+          Refund policies depend on the individual property owner and the terms
+          of your agreement. It's best to clarify this before booking.
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Student Corner JavaScript -->
+<script src="{% static 'js/student.js' %}"></script>
+
+{% endblock content %}

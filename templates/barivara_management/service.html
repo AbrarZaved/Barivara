@@ -1,0 +1,160 @@
+{% extends 'base/main.html' %} {% load static %} {% block content %}
+
+<!-- Spacer -->
+<div class="h-6"></div>
+
+<!-- Page Title Section -->
+<section class="max-w-7xl mx-auto px-4 py-16 text-center">
+  <h1 class="text-4xl font-bold text-orange-600 mb-3">Our Services</h1>
+  <p class="text-gray-600 max-w-xl mx-auto">
+    We provide specialized services to help you find the perfect property. From
+    renting homes to student rentals, selling flats, and trusted real estate
+    partnerships.
+  </p>
+</section>
+
+<!-- Services Zig-Zag Section -->
+<!-- Services Zig-Zag Section -->
+<section class="max-w-7xl mx-auto px-4 space-y-24 pb-24">
+  <!-- Service 1: Renting Homes -->
+  <div
+    class="flex flex-col lg:flex-row items-center gap-10"
+    aria-label="Renting Homes Service"
+  >
+    <div class="lg:w-1/2">
+      <img
+        src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80"
+        alt="Renting Homes"
+        class="rounded-lg shadow-lg object-cover w-full max-h-[350px]"
+        loading="lazy"
+      />
+    </div>
+    <div class="lg:w-1/2">
+      <h2 class="text-3xl font-semibold text-orange-600 mb-4">Renting Homes</h2>
+      <p class="text-gray-700 mb-6 leading-relaxed">
+        Find verified rental homes in prime locations with transparent pricing
+        and flexible lease options. We make renting easy, safe, and fast.
+      </p>
+      <a
+        href="{% url 'properties' %}"
+        class="inline-block bg-orange-600 text-white px-8 py-3 rounded-full shadow hover:bg-orange-700 transition"
+        >Explore Renting</a
+      >
+    </div>
+  </div>
+
+  <!-- Service 2: Student Rentals (Reverse Zig-Zag) -->
+  <div
+    class="flex flex-col lg:flex-row-reverse items-center gap-10"
+    aria-label="Student Rentals Service"
+  >
+    <div class="lg:w-1/2">
+      <img
+        src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+        alt="Student Rentals"
+        class="rounded-lg shadow-lg object-cover w-full max-h-[350px]"
+        loading="lazy"
+      />
+    </div>
+    <div class="lg:w-1/2">
+      <h2 class="text-3xl font-semibold text-blue-600 mb-4">Student Rentals</h2>
+      <p class="text-gray-700 mb-6 leading-relaxed">
+        Specially curated affordable, secure, and conveniently located
+        properties for students. Flexible leases and dedicated support ensure
+        your comfort.
+      </p>
+      <a
+        href="{% url 'student' %}"
+        class="inline-block bg-blue-600 text-white px-8 py-3 rounded-full shadow hover:bg-blue-700 transition"
+        >See Student Rentals</a
+      >
+    </div>
+  </div>
+
+  <!-- Service 3: Selling Properties & Flats -->
+  <div
+    class="flex flex-col lg:flex-row items-center gap-10"
+    aria-label="Selling Properties Service"
+  >
+    <div class="lg:w-1/2">
+      <img
+        src="https://images.unsplash.com/photo-1560185127-cd16415120ab?auto=format&fit=crop&w=800&q=80"
+        alt="Selling Properties"
+        class="rounded-lg shadow-lg object-cover w-full max-h-[350px]"
+        loading="lazy"
+      />
+    </div>
+    <div class="lg:w-1/2">
+      <h2 class="text-3xl font-semibold text-pink-600 mb-4">
+        Selling Properties & Flats
+      </h2>
+      <p class="text-gray-700 mb-6 leading-relaxed">
+        Reach more buyers with our platform. List your property or flat with
+        expert support from start to finish.
+      </p>
+      <a
+        href="{% url 'real_estate' %}"
+        class="inline-block bg-pink-600 text-white px-8 py-3 rounded-full shadow hover:bg-pink-700 transition"
+        >Start Selling</a
+      >
+    </div>
+  </div>
+
+  <!-- Service 4: Buy Properties (Reverse Zig-Zag) -->
+  <div
+    class="flex flex-col lg:flex-row-reverse items-center gap-10"
+    aria-label="Buying Properties Service"
+  >
+    <div class="lg:w-1/2">
+      <img
+        src="https://images.unsplash.com/photo-1572120360610-d971b9b63939?auto=format&fit=crop&w=800&q=80"
+        alt="Buying Properties"
+        class="rounded-lg shadow-lg object-cover w-full max-h-[350px]"
+        loading="lazy"
+      />
+    </div>
+    <div class="lg:w-1/2">
+      <h2 class="text-3xl font-semibold text-green-600 mb-4">Buy Properties</h2>
+      <p class="text-gray-700 mb-6 leading-relaxed">
+        Explore a wide range of properties for purchase. We provide expert
+        guidance to help you make the best investment.
+      </p>
+      <a
+        href="{% url 'real_estate' %}"
+        class="inline-block bg-green-600 text-white px-8 py-3 rounded-full shadow hover:bg-green-700 transition"
+        >Browse Properties</a
+      >
+    </div>
+  </div>
+
+  <!-- Service 5: Real Estate Partnership -->
+  <div
+    class="flex flex-col lg:flex-row items-center gap-10"
+    aria-label="Real Estate Partnership Service"
+  >
+    <div class="lg:w-1/2">
+      <img
+        src="https://images.unsplash.com/photo-1501183638714-8f0aed9a36b1?auto=format&fit=crop&w=800&q=80"
+        alt="Real Estate Partnership"
+        class="rounded-lg shadow-lg object-cover w-full max-h-[350px]"
+        loading="lazy"
+      />
+    </div>
+    <div class="lg:w-1/2">
+      <h2 class="text-3xl font-semibold text-gray-700 mb-4">
+        Real Estate Partnership
+      </h2>
+      <p class="text-gray-700 mb-6 leading-relaxed">
+        Grow your business with Barivara’s trusted real estate partnership
+        program. Benefit from expert consulting and new opportunities.
+      </p>
+      <a
+        href="{% url 'roommate_posts' %}"
+        class="inline-block bg-gray-700 text-white px-8 py-3 rounded-full shadow hover:bg-gray-800 transition"
+        >Learn More</a
+      >
+    </div>
+  </div>
+</section>
+
+{% endblock content %}

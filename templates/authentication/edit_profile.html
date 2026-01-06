@@ -1,0 +1,152 @@
+{% extends 'base/main.html' %} {% load static %} {% block content %}
+<div class="max-w-4xl mx-auto p-6">
+  <div class="bg-white rounded-lg shadow p-8">
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-3xl font-bold">Edit Profile</h1>
+      <a href="{% url 'profile' %}" class="text-gray-600 hover:text-gray-800">
+        <svg
+          class="w-6 h-6"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          ></path>
+        </svg>
+      </a>
+    </div>
+
+    <!-- Display Messages -->
+
+
+    <form method="POST" enctype="multipart/form-data" class="space-y-6">
+      {% csrf_token %}
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Profile Picture Section -->
+        <div class="md:col-span-2 flex flex-col items-center space-y-4">
+          {% if user.profile_picture %}
+          <img
+            src="{{ user.profile_picture.url }}"
+            alt="Profile Picture"
+            class="w-32 h-32 rounded-full border-4 border-blue-600 object-cover"
+          />
+          {% else %}
+          <img
+            src="https://i.pravatar.cc/150?u={{ user.email }}"
+            alt="Profile Picture"
+            class="w-32 h-32 rounded-full border-4 border-blue-600 object-cover"
+          />
+          {% endif %}
+          <div>
+            <label
+              for="{{ form.profile_picture.id_for_label }}"
+              class="block text-sm font-medium text-gray-700 mb-2"
+            >
+              Profile Picture
+            </label>
+            {{ form.profile_picture }} {% if form.profile_picture.errors %}
+            <p class="text-red-600 text-sm mt-1">
+              {{ form.profile_picture.errors.0 }}
+            </p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Name Field -->
+        <div>
+          <label
+            for="{{ form.name.id_for_label }}"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            Full Name *
+          </label>
+          {{ form.name }} {% if form.name.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.name.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <!-- Email Field -->
+        <div>
+          <label
+            for="{{ form.email.id_for_label }}"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            Email Address *
+          </label>
+          {{ form.email }} {% if form.email.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.email.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <!-- Phone Field -->
+        <div>
+          <label
+            for="{{ form.phone.id_for_label }}"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            Phone Number
+          </label>
+          {{ form.phone }} {% if form.phone.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.phone.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <!-- Address Field -->
+        <div class="md:col-span-2">
+          <label
+            for="{{ form.address.id_for_label }}"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            Address
+          </label>
+          {{ form.address }} {% if form.address.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.address.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <!-- Account Info (Read Only) -->
+        <div class="md:col-span-2 bg-gray-50 p-4 rounded-lg">
+          <h3 class="text-lg font-semibold mb-3">Account Information</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Account Type</label
+              >
+              <p class="text-gray-900 py-2">{{ user.user_type|title }}</p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Member Since</label
+              >
+              <p class="text-gray-900 py-2">
+                {{ user.date_joined|date:"F d, Y" }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex justify-end space-x-4 pt-6">
+        <a
+          href="{% url 'profile' %}"
+          class="px-6 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 transition"
+        >
+          Cancel
+        </a>
+        <button
+          type="submit"
+          class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+        >
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,149 @@
+{% extends 'base/main.html' %}
+{% load static %}
+
+{% block title %}Create Support Ticket | Bari Vara{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-3xl mx-auto px-4">
+    <!-- Header -->
+    <div class="mb-8">
+      <a href="{% url 'contact_us' %}" class="text-blue-600 hover:text-blue-800 font-medium mb-4 inline-block">
+        ← Back to Contact
+      </a>
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">Create Support Ticket</h1>
+      <p class="text-gray-600">Describe your issue and we'll help you resolve it</p>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white rounded-xl shadow-lg p-8">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Subject -->
+        <div class="mb-6">
+          <label class="block text-sm font-semibold text-gray-700 mb-2">
+            Subject <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            name="subject"
+            required
+            maxlength="200"
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="Brief description of your issue"
+          />
+        </div>
+
+        <!-- Category -->
+        <div class="mb-6">
+          <label class="block text-sm font-semibold text-gray-700 mb-2">
+            Category <span class="text-red-500">*</span>
+          </label>
+          <select
+            name="category"
+            required
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            <option value="">-- Select Category --</option>
+            {% for value, label in categories %}
+              <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Priority -->
+        <div class="mb-6">
+          <label class="block text-sm font-semibold text-gray-700 mb-2">
+            Priority
+          </label>
+          <select
+            name="priority"
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            {% for value, label in priorities %}
+              <option value="{{ value }}" {% if value == "medium" %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <p class="text-xs text-gray-500 mt-1">Select "Urgent" only for critical issues</p>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-6">
+          <label class="block text-sm font-semibold text-gray-700 mb-2">
+            Description <span class="text-red-500">*</span>
+          </label>
+          <textarea
+            name="description"
+            required
+            rows="8"
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="Please provide as much detail as possible about your issue...&#10;&#10;Include:&#10;- What happened?&#10;- What did you expect to happen?&#10;- Steps to reproduce the issue&#10;- Any error messages you received"
+          ></textarea>
+        </div>
+
+        <!-- Attachment -->
+        <div class="mb-8">
+          <label class="block text-sm font-semibold text-gray-700 mb-2">
+            Attachment (Optional)
+          </label>
+          <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition">
+            <input
+              type="file"
+              name="attachment"
+              accept="image/*,.pdf,.doc,.docx"
+              class="hidden"
+              id="file-upload"
+            />
+            <label for="file-upload" class="cursor-pointer">
+              <svg class="w-12 h-12 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+              </svg>
+              <span class="text-sm text-gray-600">Click to upload screenshot or document</span>
+              <p class="text-xs text-gray-500 mt-1">PNG, JPG, PDF (Max 5MB)</p>
+            </label>
+          </div>
+          <div id="file-name" class="text-sm text-gray-600 mt-2"></div>
+        </div>
+
+        <!-- Submit -->
+        <div class="flex space-x-4">
+          <button
+            type="submit"
+            class="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition shadow-lg font-semibold"
+          >
+            📝 Submit Ticket
+          </button>
+          <a
+            href="{% url 'my_support_tickets' %}"
+            class="flex-1 bg-gray-100 text-gray-700 py-3 rounded-lg hover:bg-gray-200 transition text-center font-semibold"
+          >
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tips -->
+    <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-6">
+      <h3 class="font-semibold text-blue-900 mb-3">💡 Tips for faster resolution:</h3>
+      <ul class="text-sm text-blue-800 space-y-2">
+        <li>✓ Be specific about the problem you're experiencing</li>
+        <li>✓ Include screenshots if it's a visual issue</li>
+        <li>✓ Mention the device/browser you're using</li>
+        <li>✓ Provide any error messages you received</li>
+        <li>✓ Check your ticket status regularly for updates</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('file-upload').addEventListener('change', function(e) {
+  const fileName = e.target.files[0]?.name;
+  if (fileName) {
+    document.getElementById('file-name').textContent = `Selected: ${fileName}`;
+  }
+});
+</script>
+{% endblock %}

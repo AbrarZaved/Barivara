@@ -1,0 +1,50 @@
+{%extends "superadmin/base.html" %}
+
+{% block title %}Property Details{% endblock %}
+
+{% block page_title %}Property Details{% endblock %}
+{% block page_subtitle %}View detailed property information{% endblock %}
+
+{% block content %}
+    <div class="bg-white rounded-lg shadow p-8 mb-6">
+      <div class="grid grid-cols-2 gap-6">
+        <div>
+          <p class="text-sm text-gray-600">Location</p>
+          <p class="font-semibold">{{ property.location }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">Price</p>
+          <p class="font-semibold">৳{{ property.price }}/month</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">Type</p>
+          <p class="font-semibold">{{ property.home_type }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">Owner</p>
+          <p class="font-semibold">{{ property.user.name }}</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex gap-4">
+        <a
+          href="{% url 'superadmin:feature_property' property.id %}"
+          class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600"
+        >
+          Feature This Property
+        </a>
+        <a
+          href="{% url 'superadmin:delete_property' property.id %}"
+          class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+        >
+          Delete Property
+        </a>
+      </div>
+    </div>
+
+    <a
+      href="{% url 'superadmin:properties_list' %}"
+      class="text-blue-600 hover:underline"
+      >← Back to Properties</a
+    >
+{% endblock %}

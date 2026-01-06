@@ -1,0 +1,84 @@
+{%extends "superadmin/base.html" %}
+
+{% block title %}Properties Management{% endblock %}
+
+{% block page_title %}Properties Management{% endblock %}
+{% block page_subtitle %}View and manage all properties on the platform{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Properties Management</h1>
+                    <p class="text-gray-600 mt-2">View and manage all properties</p>
+                </div>
+                <a href="{% url 'superadmin:export_properties_csv' %}" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Export CSV
+                </a>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white rounded-lg shadow p-6 mb-6">
+                <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Property Type</label>
+                        <select name="home_type" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                            <option value="">All Types</option>
+                            <option value="Flat" {% if home_type == 'Flat' %}selected{% endif %}>Flat</option>
+                            <option value="Sub-let" {% if home_type == 'Sub-let' %}selected{% endif %}>Sub-let</option>
+                            <option value="Bachelor" {% if home_type == 'Bachelor' %}selected{% endif %}>Bachelor</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                        <select name="status" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                            <option value="">All Status</option>
+                            <option value="available" {% if status == 'available' %}selected{% endif %}>Available</option>
+                            <option value="rented" {% if status == 'rented' %}selected{% endif %}>Rented</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Search</label>
+                        <input type="text" name="search" value="{{ search }}" placeholder="Title, location, owner..." class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 w-full">
+                            Apply Filters
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Properties Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for property in properties %}
+                <div class="bg-white rounded-lg shadow overflow-hidden hover:shadow-lg transition">
+                    {% if property.image1.url %}
+                    <img src="{{ property.image1.url }}" alt="{{ property.title }}" class="w-full h-48 object-cover">
+                    {% else %}
+                    <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                        <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    </div>
+                    {% endif %}
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg text-gray-900 mb-2">{{ property.title }}</h3>
+                        <p class="text-sm text-gray-600 mb-2">{{ property.location }}</p>
+                        <p class="text-lg font-semibold text-blue-600 mb-2">৳{{ property.price }}/month</p>
+                        <p class="text-sm text-gray-500 mb-4">Owner: {{ property.user.name }}</p>
+                        <div class="flex gap-2">
+                            <a href="{% url 'superadmin:property_detail' property.id %}" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded text-center hover:bg-blue-700">
+                                View Details
+                            </a>
+                            <a href="{% url 'superadmin:feature_property' property.id %}" class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-span-full text-center py-12 text-gray-500">
+                    No properties found
+                </div>
+                {% endfor %}
+            </div>
+{% endblock %}

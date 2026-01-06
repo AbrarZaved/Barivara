@@ -1,0 +1,216 @@
+{% extends 'base/main.html' %} {% load static %} {% block title %} Roommate Chat
+| Bari Vara {% endblock %} {% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-4xl mx-auto">
+    <!-- Back Button -->
+    <div class="mb-6">
+      <a
+        href="{% url 'roommate_posts' %}"
+        class="text-purple-600 hover:text-purple-700 flex items-center mb-4"
+      >
+        <svg
+          class="w-5 h-5 mr-2"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M10 19l-7-7m0 0l7-7m-7 7h18"
+          ></path>
+        </svg>
+        Back to Roommate Posts
+      </a>
+    </div>
+
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-sm border p-6 mb-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-4">
+          <div
+            class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center"
+          >
+            {% if other_user.profile_picture %}
+            <img
+              src="{{ other_user.profile_picture.url }}"
+              alt="{{ other_user.name }}"
+              class="w-12 h-12 rounded-full object-cover"
+            />
+            {% else %}
+            <svg
+              class="w-6 h-6 text-purple-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+              ></path>
+            </svg>
+            {% endif %}
+          </div>
+          <div>
+            <h1 class="text-xl font-bold text-gray-900">
+              Chat with {{ other_user.name }}
+            </h1>
+            <p class="text-sm text-gray-600">Roommate Post: {{ post.title }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Property Info Card -->
+    <div class="bg-white rounded-lg shadow-sm border p-4 mb-6">
+      <div class="flex items-center space-x-4">
+        {% if property.image %}
+        <img
+          src="{{ property.image.url }}"
+          alt="{{ property.title }}"
+          class="w-20 h-20 object-cover rounded-lg"
+        />
+        {% endif %}
+        <div class="flex-1">
+          <h3 class="font-semibold text-gray-900">{{ property.title }}</h3>
+          <p class="text-sm text-gray-600">{{ property.location }}</p>
+          <p class="text-sm font-semibold text-purple-600">
+            Rent Share: ৳{{ post.rent_share }}/month
+          </p>
+        </div>
+        <a
+          href="{% url 'view_property' property.slug %}"
+          class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition text-sm"
+        >
+          View Property
+        </a>
+      </div>
+    </div>
+
+    <!-- Chat Messages -->
+    <div class="bg-white rounded-lg shadow-sm border p-6">
+      <div
+        id="chatContainer"
+        class="h-96 overflow-y-auto mb-6 space-y-4 bg-gray-50 rounded-lg p-4"
+      >
+        {% if messages %} {% for message in messages %}
+        <div
+          class="flex {% if message.sender == request.user %}justify-end{% else %}justify-start{% endif %}"
+        >
+          <div
+            class="max-w-xs lg:max-w-md {% if message.sender == request.user %}bg-purple-600 text-white{% else %}bg-gray-200 text-gray-900{% endif %} rounded-lg px-4 py-3"
+          >
+            <div class="flex items-center mb-1">
+              <span
+                class="text-xs {% if message.sender == request.user %}text-purple-100{% else %}text-gray-600{% endif %}"
+              >
+                {{ message.sender.name }}
+              </span>
+            </div>
+            <p class="text-sm break-words">{{ message.message }}</p>
+            <span
+              class="text-xs {% if message.sender == request.user %}text-purple-200{% else %}text-gray-500{% endif %} mt-1 block"
+            >
+              {{ message.timestamp|date:"M d, Y - h:i A" }}
+            </span>
+          </div>
+        </div>
+        {% endfor %} {% else %}
+        <div class="text-center py-12">
+          <svg
+            class="w-16 h-16 text-gray-300 mx-auto mb-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+            ></path>
+          </svg>
+          <p class="text-gray-500">No messages yet. Start the conversation!</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Message Form -->
+      <form method="POST" class="flex gap-2">
+        {% csrf_token %}
+        <input
+          type="text"
+          name="message"
+          placeholder="Type your message..."
+          required
+          class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+        />
+        <button
+          type="submit"
+          class="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition font-medium flex items-center gap-2"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+            ></path>
+          </svg>
+          Send
+        </button>
+      </form>
+
+      <!-- Post Details -->
+      <div class="mt-6 pt-6 border-t">
+        <h3 class="font-semibold text-gray-900 mb-3">Post Details</h3>
+        <div class="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <span class="text-gray-600">Preferred Gender:</span>
+            <span class="font-medium text-gray-900 ml-2"
+              >{{ post.get_preferred_gender_display }}</span
+            >
+          </div>
+          <div>
+            <span class="text-gray-600">Available From:</span>
+            <span class="font-medium text-gray-900 ml-2"
+              >{{ post.available_from|date:"M d, Y" }}</span
+            >
+          </div>
+          {% if post.preferences %}
+          <div class="col-span-2">
+            <span class="text-gray-600">Preferences:</span>
+            <p class="text-gray-900 mt-1">{{ post.preferences }}</p>
+          </div>
+          {% endif %}
+          <div>
+            <span class="text-gray-600">Contact:</span>
+            <a
+              href="tel:{{ post.contact_phone }}"
+              class="font-medium text-purple-600 ml-2 hover:underline"
+            >
+              {{ post.contact_phone }}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Auto-scroll to bottom of chat
+  const chatContainer = document.getElementById("chatContainer");
+  if (chatContainer) {
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+  }
+</script>
+{% endblock %}

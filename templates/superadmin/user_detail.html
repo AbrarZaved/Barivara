@@ -1,0 +1,50 @@
+{% extends "superadmin/base.html" %} {% block title %}User Details{% endblock %}
+{% block page_title %}User Details: {{ viewed_user.name }}{% endblock %} {%
+block page_subtitle %}View detailed user information and activity{% endblock %}
+{% block content %}
+
+<div class="bg-white rounded-lg shadow p-8 mb-6">
+  <div class="grid grid-cols-2 gap-6">
+    <div>
+      <p class="text-sm text-gray-600">Email</p>
+      <p class="font-semibold">{{ viewed_user.email }}</p>
+    </div>
+    <div>
+      <p class="text-sm text-gray-600">Phone</p>
+      <p class="font-semibold">{{ viewed_user.phone|default:"N/A" }}</p>
+    </div>
+    <div>
+      <p class="text-sm text-gray-600">User Type</p>
+      <p class="font-semibold">{{ viewed_user.user_type|title }}</p>
+    </div>
+    <div>
+      <p class="text-sm text-gray-600">Status</p>
+      <p class="font-semibold">
+        {% if viewed_user.is_active %}Active{% else %}Inactive{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-6">
+    <form
+      method="post"
+      action="{% url 'superadmin:toggle_user_status' viewed_user.id %}"
+    >
+      {% csrf_token %}
+      <button
+        type="submit"
+        class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+      >
+        {% if viewed_user.is_active %}Deactivate User{% else %}Activate User{%
+        endif %}
+      </button>
+    </form>
+  </div>
+</div>
+
+<a
+  href="{% url 'superadmin:users_list' %}"
+  class="text-blue-600 hover:underline"
+  >← Back to Users</a
+>
+{% endblock %}

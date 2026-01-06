@@ -1,0 +1,439 @@
+{% extends 'base/main.html' %} {% load static %} {% block title %} My Roommate
+Applications | Bari Vara {% endblock %} {% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-7xl mx-auto px-4">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 mb-2">
+            Roommate Applications
+          </h1>
+          <p class="text-gray-600">
+            Review and manage applications from people interested in your
+            roommate posts
+          </p>
+        </div>
+        <div class="flex gap-3">
+          <a
+            href="{% url 'my_roommate_chats' %}"
+            class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition"
+          >
+            My Chats
+          </a>
+          <a
+            href="{% url 'roommate_posts' %}"
+            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
+          >
+            View All Posts
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="bg-white rounded-lg shadow-sm border mb-6">
+      <div class="flex border-b" role="tablist">
+        <button
+          onclick="showTab('pending')"
+          id="tab-pending"
+          class="tab-button flex-1 px-6 py-4 font-medium text-center border-b-2 border-orange-600 text-orange-600"
+        >
+          Pending {% if pending_applications.count > 0 %}
+          <span
+            class="ml-2 px-2 py-1 bg-orange-100 text-orange-600 text-xs font-bold rounded-full"
+          >
+            {{ pending_applications.count }}
+          </span>
+          {% endif %}
+        </button>
+        <button
+          onclick="showTab('approved')"
+          id="tab-approved"
+          class="tab-button flex-1 px-6 py-4 font-medium text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700"
+        >
+          Approved {% if approved_applications.count > 0 %}
+          <span
+            class="ml-2 px-2 py-1 bg-green-100 text-green-600 text-xs font-bold rounded-full"
+          >
+            {{ approved_applications.count }}
+          </span>
+          {% endif %}
+        </button>
+        <button
+          onclick="showTab('rejected')"
+          id="tab-rejected"
+          class="tab-button flex-1 px-6 py-4 font-medium text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700"
+        >
+          Rejected {% if rejected_applications.count > 0 %}
+          <span
+            class="ml-2 px-2 py-1 bg-gray-100 text-gray-600 text-xs font-bold rounded-full"
+          >
+            {{ rejected_applications.count }}
+          </span>
+          {% endif %}
+        </button>
+      </div>
+    </div>
+
+    <!-- Pending Applications -->
+    <div id="content-pending" class="tab-content">
+      {% if pending_applications %}
+      <div class="space-y-4">
+        {% for application in pending_applications %}
+        <div class="bg-white rounded-lg shadow-sm border p-6">
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex items-start space-x-4 flex-1">
+              <!-- Applicant Avatar -->
+              <div
+                class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0"
+              >
+                {% if application.applicant.profile_picture %}
+                <img
+                  src="{{ application.applicant.profile_picture.url }}"
+                  alt="{{ application.applicant.name }}"
+                  class="w-16 h-16 rounded-full object-cover"
+                />
+                {% else %}
+                <svg
+                  class="w-8 h-8 text-purple-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  ></path>
+                </svg>
+                {% endif %}
+              </div>
+
+              <!-- Application Info -->
+              <div class="flex-1">
+                <h3 class="text-lg font-semibold text-gray-900">
+                  {{ application.applicant.name }}
+                </h3>
+                <p class="text-sm text-gray-600 mb-2">
+                  {{ application.applicant.email }}
+                </p>
+                <p class="text-sm text-purple-600 font-medium mb-3">
+                  📍 Post: {{ application.roommate_post.title }}
+                </p>
+                <div class="bg-gray-50 rounded-lg p-4 mb-3">
+                  <p class="text-sm font-medium text-gray-700 mb-2">
+                    Application Message:
+                  </p>
+                  <p class="text-sm text-gray-600">{{ application.message }}</p>
+                </div>
+                <p class="text-xs text-gray-500">
+                  Applied {{ application.created_at|timesince }} ago
+                </p>
+              </div>
+            </div>
+
+            <!-- Status Badge -->
+            <span
+              class="px-3 py-1 bg-orange-100 text-orange-600 text-sm font-medium rounded-full"
+            >
+              Pending
+            </span>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex gap-3 pt-4 border-t">
+            <a
+              href="{% url 'roommate_chat_with_user' application.roommate_post.id application.applicant.id %}"
+              class="flex-1 text-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition"
+            >
+              <svg
+                class="w-4 h-4 inline mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                ></path>
+              </svg>
+              Chat
+            </a>
+            <a
+              href="{% url 'handle_roommate_application' application.id 'approve' %}"
+              class="flex-1 text-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
+            >
+              <svg
+                class="w-4 h-4 inline mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 13l4 4L19 7"
+                ></path>
+              </svg>
+              Approve
+            </a>
+            <a
+              href="{% url 'handle_roommate_application' application.id 'reject' %}"
+              class="flex-1 text-center px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+            >
+              <svg
+                class="w-4 h-4 inline mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                ></path>
+              </svg>
+              Reject
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="bg-white rounded-lg shadow-sm border p-12 text-center">
+        <svg
+          class="w-16 h-16 text-gray-300 mx-auto mb-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+          ></path>
+        </svg>
+        <p class="text-gray-600">No pending applications</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Approved Applications -->
+    <div id="content-approved" class="tab-content hidden">
+      {% if approved_applications %}
+      <div class="space-y-4">
+        {% for application in approved_applications %}
+        <div class="bg-white rounded-lg shadow-sm border p-6">
+          <div class="flex items-start justify-between">
+            <div class="flex items-start space-x-4 flex-1">
+              <div
+                class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0"
+              >
+                {% if application.applicant.profile_picture %}
+                <img
+                  src="{{ application.applicant.profile_picture.url }}"
+                  alt="{{ application.applicant.name }}"
+                  class="w-16 h-16 rounded-full object-cover"
+                />
+                {% else %}
+                <svg
+                  class="w-8 h-8 text-green-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  ></path>
+                </svg>
+                {% endif %}
+              </div>
+              <div class="flex-1">
+                <h3 class="text-lg font-semibold text-gray-900">
+                  {{ application.applicant.name }}
+                </h3>
+                <p class="text-sm text-gray-600">
+                  {{ application.applicant.email }}
+                </p>
+                <p class="text-sm text-purple-600 font-medium mt-2">
+                  {{ application.roommate_post.title }}
+                </p>
+                <p class="text-xs text-gray-500 mt-2">
+                  Approved {{ application.updated_at|timesince }} ago
+                </p>
+              </div>
+            </div>
+            <span
+              class="px-3 py-1 bg-green-100 text-green-600 text-sm font-medium rounded-full"
+              >Approved</span
+            >
+          </div>
+          <div class="mt-4 pt-4 border-t">
+            <a
+              href="{% url 'roommate_chat_with_user' application.roommate_post.id application.applicant.id %}"
+              class="inline-flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition"
+            >
+              <svg
+                class="w-4 h-4 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                ></path>
+              </svg>
+              Chat
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="bg-white rounded-lg shadow-sm border p-12 text-center">
+        <svg
+          class="w-16 h-16 text-gray-300 mx-auto mb-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+          ></path>
+        </svg>
+        <p class="text-gray-600">No approved applications</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Rejected Applications -->
+    <div id="content-rejected" class="tab-content hidden">
+      {% if rejected_applications %}
+      <div class="space-y-4">
+        {% for application in rejected_applications %}
+        <div class="bg-white rounded-lg shadow-sm border p-6 opacity-75">
+          <div class="flex items-start justify-between">
+            <div class="flex items-start space-x-4 flex-1">
+              <div
+                class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0"
+              >
+                {% if application.applicant.profile_picture %}
+                <img
+                  src="{{ application.applicant.profile_picture.url }}"
+                  alt="{{ application.applicant.name }}"
+                  class="w-16 h-16 rounded-full object-cover"
+                />
+                {% else %}
+                <svg
+                  class="w-8 h-8 text-gray-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  ></path>
+                </svg>
+                {% endif %}
+              </div>
+              <div class="flex-1">
+                <h3 class="text-lg font-semibold text-gray-900">
+                  {{ application.applicant.name }}
+                </h3>
+                <p class="text-sm text-gray-600">
+                  {{ application.applicant.email }}
+                </p>
+                <p class="text-sm text-purple-600 font-medium mt-2">
+                  {{ application.roommate_post.title }}
+                </p>
+                <p class="text-xs text-gray-500 mt-2">
+                  Rejected {{ application.updated_at|timesince }} ago
+                </p>
+              </div>
+            </div>
+            <span
+              class="px-3 py-1 bg-gray-100 text-gray-600 text-sm font-medium rounded-full"
+              >Rejected</span
+            >
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="bg-white rounded-lg shadow-sm border p-12 text-center">
+        <svg
+          class="w-16 h-16 text-gray-300 mx-auto mb-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+          ></path>
+        </svg>
+        <p class="text-gray-600">No rejected applications</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  function showTab(tabName) {
+    // Hide all tab contents
+    document.querySelectorAll(".tab-content").forEach((content) => {
+      content.classList.add("hidden");
+    });
+
+    // Remove active styling from all tabs
+    document.querySelectorAll(".tab-button").forEach((button) => {
+      button.classList.remove(
+        "border-orange-600",
+        "text-orange-600",
+        "border-green-600",
+        "text-green-600",
+        "border-gray-600",
+        "text-gray-600"
+      );
+      button.classList.add("border-transparent", "text-gray-500");
+    });
+
+    // Show selected tab content
+    document.getElementById(`content-${tabName}`).classList.remove("hidden");
+
+    // Style active tab
+    const activeTab = document.getElementById(`tab-${tabName}`);
+    activeTab.classList.remove("border-transparent", "text-gray-500");
+
+    if (tabName === "pending") {
+      activeTab.classList.add("border-orange-600", "text-orange-600");
+    } else if (tabName === "approved") {
+      activeTab.classList.add("border-green-600", "text-green-600");
+    } else if (tabName === "rejected") {
+      activeTab.classList.add("border-gray-600", "text-gray-600");
+    }
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,134 @@
+<!-- Search Form Component -->
+{% load static %}
+<form method="GET" action="{% url request.resolver_match.url_name %}" class="search-form bg-white shadow-md rounded-lg p-4">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+    
+    <!-- General Search -->
+    <div class="lg:col-span-2">
+      <input 
+        type="text" 
+        name="search" 
+        placeholder="Search properties..."
+        value="{{ search_query|default:'' }}"
+        class="w-full border border-gray-300 rounded px-4 py-2 text-sm focus:outline-none focus:border-blue-500"
+      />
+    </div>
+    
+    <!-- Location -->
+    <div>
+      <input 
+        type="text" 
+        name="location" 
+        placeholder="Location"
+        value="{{ location|default:'' }}"
+        class="w-full border border-gray-300 rounded px-4 py-2 text-sm focus:outline-none focus:border-blue-500"
+      />
+    </div>
+    
+    <!-- Home Type -->
+    <div>
+      <select name="home_type" class="w-full border border-gray-300 rounded px-4 py-2 text-sm focus:outline-none focus:border-blue-500">
+        <option value="">All Types</option>
+        {% if home_types %}
+          {% for value, display in home_types %}
+            <option value="{{ value }}" {% if home_type == value %}selected{% endif %}>
+              {{ display }}
+            </option>
+          {% endfor %}
+        {% else %}
+          <option value="family_rent" {% if home_type == 'family_rent' %}selected{% endif %}>Family Rent</option>
+          <option value="student_rent" {% if home_type == 'student_rent' %}selected{% endif %}>Student Rent</option>
+          <option value="sale" {% if home_type == 'sale' %}selected{% endif %}>Sale</option>
+          <option value="studio_apartment" {% if home_type == 'studio_apartment' %}selected{% endif %}>Studio Apartment</option>
+          <option value="others" {% if home_type == 'others' %}selected{% endif %}>Others</option>
+        {% endif %}
+      </select>
+    </div>
+    
+    <!-- Bedrooms -->
+    <div>
+      <select name="bedrooms" class="w-full border border-gray-300 rounded px-4 py-2 text-sm focus:outline-none focus:border-blue-500">
+        <option value="">Any Beds</option>
+        <option value="1" {% if bedrooms == '1' %}selected{% endif %}>1+ Bed</option>
+        <option value="2" {% if bedrooms == '2' %}selected{% endif %}>2+ Beds</option>
+        <option value="3" {% if bedrooms == '3' %}selected{% endif %}>3+ Beds</option>
+        <option value="4" {% if bedrooms == '4' %}selected{% endif %}>4+ Beds</option>
+      </select>
+    </div>
+    
+    <!-- Search Button -->
+    <div>
+      <button 
+        type="submit" 
+        class="w-full bg-blue-500 hover:bg-blue-600 text-white rounded px-6 py-2 font-medium transition duration-200"
+      >
+        <span class="search-text">Search</span>
+        <span class="search-loading hidden">Searching...</span>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Advanced Filters (Collapsible) -->
+  <div class="mt-4" x-data="{ showAdvanced: false }">
+    <button 
+      type="button" 
+      @click="showAdvanced = !showAdvanced"
+      class="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1"
+    >
+      <span x-text="showAdvanced ? 'Hide' : 'Show'">Show</span> Advanced Filters
+      <svg class="w-4 h-4 transform transition-transform" :class="showAdvanced ? 'rotate-180' : ''">
+        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </button>
+    
+    <div x-show="showAdvanced" x-transition class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Bathrooms -->
+      <div>
+        <label class="block text-xs text-gray-600 mb-1">Bathrooms</label>
+        <select name="bathrooms" class="w-full border border-gray-300 rounded px-4 py-2 text-sm focus:outline-none focus:border-blue-500">
+          <option value="">Any Baths</option>
+          <option value="1" {% if bathrooms == '1' %}selected{% endif %}>1+ Bath</option>
+          <option value="2" {% if bathrooms == '2' %}selected{% endif %}>2+ Baths</option>
+          <option value="3" {% if bathrooms == '3' %}selected{% endif %}>3+ Baths</option>
+        </select>
+      </div>
+      
+      <!-- Min Price -->
+      <div>
+        <label class="block text-xs text-gray-600 mb-1">Min Price (৳)</label>
+        <input 
+          type="number" 
+          name="min_price" 
+          placeholder="Min Price"
+          value="{{ min_price|default:'' }}"
+          class="w-full border border-gray-300 rounded px-4 py-2 text-sm focus:outline-none focus:border-blue-500"
+        />
+      </div>
+      
+      <!-- Max Price -->
+      <div>
+        <label class="block text-xs text-gray-600 mb-1">Max Price (৳)</label>
+        <input 
+          type="number" 
+          name="max_price" 
+          placeholder="Max Price"
+          value="{{ max_price|default:'' }}"
+          class="w-full border border-gray-300 rounded px-4 py-2 text-sm focus:outline-none focus:border-blue-500"
+        />
+      </div>
+      
+      <!-- Clear Filters -->
+      <div class="flex items-end">
+        <a 
+          href="{% url request.resolver_match.url_name %}"
+          class="w-full text-center bg-gray-200 hover:bg-gray-300 text-gray-700 rounded px-4 py-2 text-sm font-medium transition duration-200"
+        >
+          Clear Filters
+        </a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<!-- Search JavaScript -->
+<script src="{% static 'js/search.js' %}"></script>

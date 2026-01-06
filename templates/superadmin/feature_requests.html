@@ -1,0 +1,163 @@
+{%extends "superadmin/base.html" %}
+
+{% block title %}Feature Requests{% endblock %}
+
+{% block page_title %}Feature Requests{% endblock %}
+{% block page_subtitle %}Manage property featuring requests from owners{% endblock %}
+
+{% block content %}
+
+      
+
+        <!-- Filter Tabs -->
+        <div class="mb-6 flex gap-2">
+          <a
+            href="?status="
+            class="px-4 py-2 rounded {% if not status_filter %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}"
+          >
+            All Requests
+          </a>
+          <a
+            href="?status=pending"
+            class="px-4 py-2 rounded {% if status_filter == 'pending' %}bg-yellow-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}"
+          >
+            Pending
+          </a>
+          <a
+            href="?status=approved"
+            class="px-4 py-2 rounded {% if status_filter == 'approved' %}bg-green-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}"
+          >
+            Approved
+          </a>
+          <a
+            href="?status=rejected"
+            class="px-4 py-2 rounded {% if status_filter == 'rejected' %}bg-red-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}"
+          >
+            Rejected
+          </a>
+        </div>
+
+        <!-- Requests Table -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+          <table class="min-w-full">
+            <thead class="bg-gray-100">
+              <tr>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase"
+                >
+                  Property
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase"
+                >
+                  Owner
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase"
+                >
+                  Days
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase"
+                >
+                  Message
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase"
+                >
+                  Status
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase"
+                >
+                  Requested
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase"
+                >
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              {% for req in feature_requests %}
+              <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4">
+                  <div class="text-sm font-medium text-gray-900">
+                    {{ req.home_property.title }}
+                  </div>
+                  <div class="text-sm text-gray-500">
+                    {{ req.home_property.address }}
+                  </div>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="text-sm text-gray-900">
+                    {{ req.owner.first_name }} {{ req.owner.last_name }}
+                  </div>
+                  <div class="text-sm text-gray-500">{{ req.owner.email }}</div>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                  {{ req.requested_days }} days
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-600">
+                  {% if req.message %} {{ req.message|truncatewords:10 }} {%
+                  else %}
+                  <span class="text-gray-400 italic">No message</span>
+                  {% endif %}
+                </td>
+                <td class="px-6 py-4">
+                  {% if req.status == 'pending' %}
+                  <span
+                    class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800"
+                    >Pending</span
+                  >
+                  {% elif req.status == 'approved' %}
+                  <span
+                    class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800"
+                    >Approved</span
+                  >
+                  {% else %}
+                  <span
+                    class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800"
+                    >Rejected</span
+                  >
+                  {% endif %}
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-500">
+                  {{ req.requested_at|date:"M d, Y" }}
+                </td>
+                <td class="px-6 py-4 text-sm">
+                  {% if req.status == 'pending' %}
+                  <a
+                    href="{% url 'superadmin:approve_feature_request' req.id %}"
+                    class="text-green-600 hover:text-green-800 mr-3"
+                  >
+                    <i class="fas fa-check"></i> Approve
+                  </a>
+                  <a
+                    href="{% url 'superadmin:reject_feature_request' req.id %}"
+                    class="text-red-600 hover:text-red-800"
+                  >
+                    <i class="fas fa-times"></i> Reject
+                  </a>
+                  {% else %}
+                  <span class="text-gray-400 italic">No actions</span>
+                  {% if req.reviewed_by %}
+                  <div class="text-xs text-gray-500 mt-1">
+                    By: {{ req.reviewed_by.name }}
+                  </div>
+                  {% endif %} {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="7" class="px-6 py-12 text-center text-gray-500">
+                  <i class="fas fa-inbox fa-3x mb-3 text-gray-300"></i>
+                  <p>No feature requests found</p>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+{% endblock %}

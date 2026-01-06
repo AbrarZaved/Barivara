@@ -1,0 +1,207 @@
+{% extends 'base/main.html' %} {% block title %}My Rental Requests | Bari Vara{%
+endblock %} {% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-7xl mx-auto px-4">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-sm border p-6 mb-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">My Rental Requests</h1>
+          <p class="text-gray-600 mt-2">
+            Track the status of your rental requests
+          </p>
+        </div>
+        <div class="bg-blue-100 p-4 rounded-full">
+          <svg
+            class="w-8 h-8 text-blue-600"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            ></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rental Requests -->
+    {% if rental_requests %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for request in rental_requests %}
+      <div
+        class="bg-white rounded-lg shadow-sm border hover:shadow-md transition-shadow duration-200"
+      >
+        <div class="p-6">
+          <!-- Property Image and Info -->
+          <div class="flex space-x-4 mb-4">
+            <div class="flex-shrink-0">
+              {% if request.property.image1 %}
+              <img
+                src="{{ request.property.image1.url }}"
+                alt="{{ request.property.title }}"
+                class="w-16 h-16 object-cover rounded-lg"
+              />
+              {% else %}
+              <div
+                class="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center"
+              >
+                <svg
+                  class="w-6 h-6 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"
+                  ></path>
+                </svg>
+              </div>
+              {% endif %}
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-lg font-semibold text-gray-900 truncate">
+                {{ request.property.title }}
+              </h3>
+              <p class="text-gray-600 text-sm">
+                {{ request.property.location }}
+              </p>
+              <p class="text-orange-600 font-bold">
+                ৳{{ request.property.price|floatformat:0 }}/month
+              </p>
+            </div>
+          </div>
+
+          <!-- Status Badge -->
+          <div class="mb-4">
+            <span
+              class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium {% if request.status == 'pending' %}bg-yellow-100 text-yellow-800{% elif request.status == 'approved' %}bg-green-100 text-green-800{% elif request.status == 'rejected' %}bg-red-100 text-red-800{% else %}bg-gray-100 text-gray-800{% endif %}"
+            >
+              {% if request.status == 'pending' %}
+              <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+                  clip-rule="evenodd"
+                ></path>
+              </svg>
+              {% elif request.status == 'approved' %}
+              <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                  clip-rule="evenodd"
+                ></path>
+              </svg>
+              {% elif request.status == 'rejected' %}
+              <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                  clip-rule="evenodd"
+                ></path>
+              </svg>
+              {% endif %} {{ request.get_status_display }}
+            </span>
+          </div>
+
+          <!-- Request Details -->
+          <div class="space-y-2 text-sm text-gray-600 mb-4">
+            <div class="flex justify-between">
+              <span>Requested:</span>
+              <span>{{ request.requested_date|date:"M d, Y" }}</span>
+            </div>
+            {% if request.rental_start_date %}
+            <div class="flex justify-between">
+              <span>Start Date:</span>
+              <span>{{ request.rental_start_date }}</span>
+            </div>
+            {% endif %} {% if request.rental_end_date %}
+            <div class="flex justify-between">
+              <span>End Date:</span>
+              <span>{{ request.rental_end_date }}</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Owner Response -->
+          {% if request.owner_response %}
+          <div class="bg-gray-50 p-3 rounded-lg mb-4">
+            <p class="text-sm font-medium text-gray-700 mb-1">
+              Owner's Response:
+            </p>
+            <p class="text-sm text-gray-600">{{ request.owner_response }}</p>
+          </div>
+          {% endif %}
+
+          <!-- Action Buttons -->
+          <div class="flex space-x-2">
+            <a
+              href="{% url 'property_detail' request.property.id %}"
+              class="flex-1 bg-gray-600 hover:bg-gray-700 text-white text-center py-2 px-3 rounded-lg text-sm font-medium transition-colors duration-200"
+            >
+              View Property
+            </a>
+            {% if request.status == 'approved' %}
+            <a
+              href="{% url 'chat_with_owner' request.id %}"
+              class="flex-1 bg-green-600 hover:bg-green-700 text-white text-center py-2 px-3 rounded-lg text-sm font-medium transition-colors duration-200"
+            >
+              Chat with Owner
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-lg shadow-sm border p-12 text-center">
+      <svg
+        class="w-16 h-16 text-gray-300 mx-auto mb-4"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+        ></path>
+      </svg>
+      <h3 class="text-lg font-medium text-gray-900 mb-2">No Rental Requests</h3>
+      <p class="text-gray-600 mb-6">
+        You haven't made any rental requests yet.
+      </p>
+      <a
+        href="{% url 'properties' %}"
+        class="inline-flex items-center px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white font-medium rounded-lg transition-colors duration-200"
+      >
+        <svg
+          class="w-5 h-5 mr-2"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          ></path>
+        </svg>
+        Browse Properties
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,343 @@
+{% extends 'base/main.html' %}
+{% load static %}
+{% load home_filters %} 
+{% block content %}
+<section
+      class="max-w-7xl mx-auto px-4 py-10 grid md:grid-cols-2 gap-12 items-center"
+    >
+      <div>
+        <p class="text-orange-500 font-medium">Comfortable House</p>
+        <h1
+          class="text-4xl md:text-5xl font-bold text-gray-900 mt-2 mb-4 leading-tight"
+        >
+          Find The Property <br />
+          Perfect For You
+        </h1>
+        <p class="text-gray-600 mb-6">
+          Whether buying or renting, finding the right place to live is a
+          personal and unique experience.
+        </p>
+
+        <!-- Search Form -->
+        {% include 'base/search_form.html' %}
+      </div>
+
+      <!-- House Image -->
+      <div>
+ <!-- Replace the hero image -->
+<img
+  src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=700&q=80"
+  class="w-full max-w-2xl mx-auto rounded-lg shadow"
+/>
+
+      </div>
+    </section>
+
+    <!-- Featured Properties / Search Results -->
+    <section class="bg-white py-16">
+      <div class="max-w-7xl mx-auto px-4">
+        {% if search_query or location or home_type or min_price or max_price or bedrooms or bathrooms %}
+          <h2 class="text-3xl font-bold mb-2 text-center">Search Results</h2>
+          <p class="text-gray-500 mb-12 max-w-2xl mx-auto text-center">
+            Found {{ properties.count }} properties matching your search criteria.
+          </p>
+        {% else %}
+          <h2 class="text-3xl font-bold mb-2 text-center">Properties You Might Like</h2>
+          <p class="text-gray-500 mb-12 max-w-2xl mx-auto text-center">
+            Premium properties with exceptional value and location.
+          </p>
+        {% endif %}
+        
+        <!-- Properties Container -->
+        <div class="relative">
+          <div class="flex gap-6 overflow-x-auto pb-4 scrollbar-hide ml-10" id="properties-container">
+            {% for property in properties %}
+            <div class="bg-white rounded-xl shadow-md w-[300px] shrink-0 overflow-hidden relative hover:shadow-xl transition flex flex-col">
+              <div class="relative">
+                <img src="{{ property.image1.url }}" alt="{{ property.title }}" class="w-full h-48 object-cover" 
+                     onerror="this.src='https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=80'"/>
+                
+                <!-- Rental Status Badge -->
+                {% if property.is_rented %}
+                  <div class="absolute top-2 left-2 bg-red-600 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                    RENTED
+                  </div>
+                {% elif not property.is_available %}
+                  <div class="absolute top-2 left-2 bg-orange-600 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                    NOT AVAILABLE
+                  </div>
+                {% else %}
+                  <div class="absolute top-2 left-2 bg-green-600 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                    AVAILABLE
+                  </div>
+                {% endif %}
+              </div>
+              <div class="p-4 space-y-2 flex flex-col flex-grow">
+                <h4 class="text-lg font-semibold text-gray-800 line-clamp-2">{{ property.title }}</h4>
+                <p class="text-sm text-gray-500">📍 {{ property.location|default:"Location not specified" }}</p>
+                <div class="flex items-center justify-between text-xs text-gray-600 mt-2">
+                  <span>🛏 {{ property.bedrooms }} Beds</span>
+                  <span>🛁 {{ property.bathrooms }} Baths</span>
+                  <span>📐 {{ property.area }} sqft</span>
+                </div>
+                <p class="text-blue-600 font-bold text-xl mt-2">৳{{ property.price }}</p>
+                <div class="text-xs text-gray-500 mt-1">
+                  <span class="bg-gray-100 px-2 py-1 rounded">{{ property.get_home_type_display }}</span>
+                </div>
+                {% if property.amenities %}
+                  <p class="text-xs text-gray-600">🏠 {{ property.amenities }}</p>
+                {% endif %}
+                <a href="{% url 'view_property' property.slug %}" class="inline-block mt-auto bg-blue-600 text-white text-sm px-4 py-2 rounded hover:bg-blue-700 transition text-center">View Details</a>
+              </div>
+            </div>
+            {% empty %}
+            <div class="text-gray-500 text-center py-8 w-full">
+              <div class="text-6xl mb-4">🏠</div>
+              {% if search_query or location or home_type or min_price or max_price or bedrooms or bathrooms %}
+                <p class="text-lg font-medium">No properties found matching your search</p>
+                <p class="text-sm">Try adjusting your search criteria</p>
+                <a href="{% url 'index' %}" class="inline-block mt-4 bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition">
+                  View All Properties
+                </a>
+              {% else %}
+                <p class="text-lg font-medium">No properties available</p>
+                <p class="text-sm">Check back later for new listings</p>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          
+          <!-- Navigation buttons -->
+          <button onclick="scrollProperties(-1)" 
+                  class="absolute left-0 top-1/2 transform -translate-y-1/2 bg-white shadow-lg rounded-full p-2 hover:bg-gray-50 z-10">
+            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+          <button onclick="scrollProperties(1)" 
+                  class="absolute right-0 top-1/2 transform -translate-y-1/2 bg-white shadow-lg rounded-full p-2 hover:bg-gray-50 z-10">
+            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="bg-gray-50 py-16">
+      <div class="max-w-7xl mx-auto px-4 text-center">
+        <h2 class="text-3xl font-bold mb-3">Our Available Services</h2>
+        <p class="text-gray-500 mb-12 max-w-xl mx-auto">
+          Over the last few years, real estate has gotten a reputation for being
+          a bit stale and in need of disruption.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <!-- Buy -->
+          <div
+            class="bg-white rounded-lg shadow hover:shadow-xl p-6 text-center transition"
+          >
+            <div
+              class="w-14 h-14 mx-auto bg-orange-100 rounded-full flex items-center justify-center text-orange-600 text-2xl mb-4"
+            >
+              🏠
+            </div>
+            <h3 class="text-xl font-semibold mb-2">Buy a home</h3>
+            <p class="text-gray-500 mb-4">
+              Whether buying or renting, finding the right place to live is a
+              personal and unique.
+            </p>
+            <a href="#" class="text-orange-500 font-medium hover:underline"
+              >Find A Home</a
+            >
+          </div>
+
+          <!-- Rent -->
+          <div
+            class="bg-white rounded-lg shadow hover:shadow-xl p-6 text-center transition"
+          >
+            <div
+              class="w-14 h-14 mx-auto bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-2xl mb-4"
+            >
+              🏢
+            </div>
+            <h3 class="text-xl font-semibold mb-2">Rent a home</h3>
+            <p class="text-gray-500 mb-4">
+              Whether buying or renting, finding the right place to live is a
+              personal and unique.
+            </p>
+            <a href="#" class="text-blue-500 font-medium hover:underline"
+              >Find A Home</a
+            >
+          </div>
+
+          <!-- Sell -->
+          <div
+            class="bg-white rounded-lg shadow hover:shadow-xl p-6 text-center transition"
+          >
+            <div
+              class="w-14 h-14 mx-auto bg-pink-100 rounded-full flex items-center justify-center text-pink-600 text-2xl mb-4"
+            >
+              🏡
+            </div>
+            <h3 class="text-xl font-semibold mb-2">Sell a home</h3>
+            <p class="text-gray-500 mb-4">
+              Whether buying or renting, finding the right place to live is a
+              personal and unique.
+            </p>
+            <a href="#" class="text-pink-500 font-medium hover:underline"
+              >Find A Home</a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call For Details Section -->
+    <section class="bg-[#0f1b2a] py-12 text-white relative overflow-hidden  ">
+  <div class="max-w-5xl mx-auto px-4 flex flex-col lg:flex-row items-center justify-between">
+    <!-- Left Image -->
+    <div class="hidden lg:block w-1/4">
+      <img src="https://cdn-icons-png.flaticon.com/512/4140/4140048.png" alt="Woman" class="w-full h-auto object-contain" />
+    </div>
+
+    <!-- Center Text -->
+    <div class="text-center lg:text-left w-full lg:w-2/4 mb-6 lg:mb-0">
+      <h3 class="text-lg font-medium text-gray-300">Call for details</h3>
+      <div class="text-3xl font-bold my-3 flex items-center justify-center lg:justify-start gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h2l3.6 7.59-1.35 2.44A1.5 1.5 0 008.5 18h9a1.5 1.5 0 001.34-.83l3.16-5.67A1 1 0 0021 10H7.42l-.94-2H3z" />
+        </svg>
+        480-555-103-100
+      </div>
+      <div class="flex justify-center lg:justify-start gap-4 mt-4">
+        <button class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded transition">MESSAGE US</button>
+        <button class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded transition">MAKE A CALL</button>
+      </div>
+    </div>
+
+    <!-- Right Image -->
+    <div class="hidden lg:block w-1/4">
+      <img src="https://cdn-icons-png.flaticon.com/512/2965/2965567.png" alt="Engineer Graphic" class="w-full h-auto object-contain" />
+
+    </div>
+  </div>
+</section>
+
+
+    <!-- Customer Reviews (Styled like original, slider added) -->
+<!-- Customer Reviews (Two-column slider, improved) -->
+<!-- ... previous sections: header, hero, featured properties, services, call ... -->
+
+<!-- Customer Reviews (Netflix-style slider with autoplay) -->
+<section class="bg-gray-50 py-16">
+  <div class="max-w-7xl mx-auto px-4 relative">
+    <h2 class="text-3xl font-bold text-center mb-8">Good Review By Customers</h2>
+
+    <div x-data="{
+      slide: 0,
+      interval: null,
+      reviews: [
+        {
+          name: 'Jane Cooper',
+          rating: '4.8',
+          text: 'Whether buying or renting, finding the right place to live is a personal and unique experience. This trendy company helps New York.',
+          icon: '👩‍💼'
+        },
+        {
+          name: 'Brooklyn Simmons',
+          rating: '5.0',
+          text: 'This isn’t really a slogan per se, but we like Dusty around here and there’s a good lesson to be learned from using a declarative tutorial engine for your brand.',
+          icon: '👩'
+        },
+        {
+          name: 'David Miller',
+          rating: '4.9',
+          text: 'Amazing service! I found my dream home in under a week. Highly recommend Barivara.',
+          icon: '👨‍💼'
+        },
+        {
+          name: 'Sophia Lee',
+          rating: '5.0',
+          text: 'From browsing to closing the deal, everything was smooth and easy.',
+          icon: '👩‍🎓'
+        }
+      ],
+      startAutoPlay() {
+        this.interval = setInterval(() => {
+          this.slide = (this.slide + 2) % this.reviews.length;
+        }, 5000);
+      },
+      stopAutoPlay() {
+        clearInterval(this.interval);
+      }
+    }" x-init="startAutoPlay()" @mouseover="stopAutoPlay()" @mouseleave="startAutoPlay()" class="relative overflow-hidden">
+
+      <div class="flex transition-transform duration-500 ease-in-out" :style="`transform: translateX(-${(slide / reviews.length) * 100 * 2}%);`">
+        <template x-for="(review, index) in reviews" :key="index">
+          <div class="min-w-[50%] px-4">
+            <div class="bg-white shadow rounded-lg p-6">
+              <div class="flex items-center gap-4 mb-4">
+                <div class="bg-blue-100 text-blue-600 p-3 rounded-full text-xl" x-text="review.icon"></div>
+                <div class="text-left">
+                  <h4 class="font-semibold text-lg" x-text="review.name"></h4>
+                  <p class="text-yellow-400">⭐⭐⭐⭐⭐ <span x-text="review.rating"></span></p>
+                </div>
+              </div>
+              <p class="text-gray-600" x-text="review.text"></p>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Side arrows -->
+      <button @click="slide = (slide - 2 + reviews.length) % reviews.length" class="absolute left-0 top-1/2 transform -translate-y-1/2 bg-blue-500 text-white px-4 py-2 rounded-full shadow hover:bg-blue-600">
+        ‹
+      </button>
+      <button @click="slide = (slide + 2) % reviews.length" class="absolute right-0 top-1/2 transform -translate-y-1/2 bg-blue-500 text-white px-4 py-2 rounded-full shadow hover:bg-blue-600">
+        ›
+      </button>
+    </div>
+  </div>
+</section>
+
+
+
+          <!-- Navigation Buttons -->
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Partners -->
+    <section class="py-16">
+      <div class="max-w-7xl mx-auto px-4 text-center">
+        <h2 class="text-3xl font-bold mb-10">Our Partners</h2>
+        <div class="flex flex-wrap justify-center items-center gap-12">
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/888/888879.png"
+            class="h-12"
+            alt="Partner 1"
+          />
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/888/888857.png"
+            class="h-12"
+            alt="Partner 2"
+          />
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/888/888841.png"
+            class="h-12"
+            alt="Partner 3"
+          />
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/888/888848.png"
+            class="h-12"
+            alt="Partner 4"
+          />
+        </div>
+      </div>
+    </section>
+{% endblock content %}
+
+<script src="{% static 'js/home.js' %}"></script>
